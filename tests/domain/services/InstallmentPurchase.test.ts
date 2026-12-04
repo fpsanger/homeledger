@@ -3,7 +3,18 @@ import {
   createInstallments,
   createSplitInstallmentPurchase,
   resolveFirstDueMonth,
+  transactionMonthOf,
 } from "../../../src/domain/services/InstallmentPurchase";
+
+describe("transactionMonthOf", () => {
+  it("places installment 1 in the purchase month", () => {
+    expect(transactionMonthOf(new Date("2026-11-20"), 1)).toEqual({ year: 2026, month: 11 });
+  });
+
+  it("advances one month per installment, across the year boundary", () => {
+    expect(transactionMonthOf(new Date("2026-11-20"), 3)).toEqual({ year: 2027, month: 1 });
+  });
+});
 
 const basePurchase = {
   personId: "person-1",

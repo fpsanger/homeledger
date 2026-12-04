@@ -49,9 +49,10 @@ describe("PrismaCreditCardPurchaseRepository.updatePurchase — fatura", () => {
 
     const updates = installmentUpdate.mock.calls.map(([a]) => a.data);
     expect(updates).toEqual([
-      { dueYear: 2026, dueMonth: 8 },
-      { dueYear: 2026, dueMonth: 8 },
+      expect.objectContaining({ dueYear: 2026, dueMonth: 8 }),
+      expect.objectContaining({ dueYear: 2026, dueMonth: 8 }),
     ]);
+    for (const update of updates) expect(update).not.toHaveProperty("amount");
   });
 
   it("does not move due months when no fatura is given", async () => {
@@ -71,5 +72,43 @@ describe("PrismaCreditCardPurchaseRepository.updatePurchase — fatura", () => {
       repo.updatePurchase("pur-1", { ...data, firstDue: { year: 2026, month: 8 } }),
     ).rejects.toThrow(/parcelas pagas/);
     expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("PrismaCreditCardPurchaseRepository.updatePurchase — purchase date", () => {
+  it("moves every installment's transaction month to the new purchase date", async () => {
+    const { repo, installmentUpdate } = setup([row(1), row(2), row(3)]);
+
+    await repo.updatePurchase("pur-1", { ...data, purchaseDate: new Date("2026-11-20") });
+
+    expect(installmentUpdate.mock.calls.map(([a]) => a.data)).toEqual([
+      expect.objectContaining({ transactionYear: 2026, transactionMonth: 11 }),
+      expect.objectContaining({ transactionYear: 2026, transactionMonth: 12 }),
+      expect.objectContaining({ transactionYear: 2027, transactionMonth: 1 }),
+    ]);
+  });
+
+  it("moves every person's installments of a split purchase", async () => {
+    const { repo, installmentUpdate } = setup([row(1, "p1"), row(1, "p2")]);
+
+    await repo.updatePurchase("pur-1", { ...data, purchaseDate: new Date("2026-11-20") });
+
+    expect(installmentUpdate.mock.calls.map(([a]) => a.data)).toEqual([
+      { transactionYear: 2026, transactionMonth: 11 },
+      { transactionYear: 2026, transactionMonth: 11 },
+    ]);
+  });
+
+  it("corrects the date of a purchase with paid installments without touching its fatura", async () => {
+    const { repo, installmentUpdate } = setup([row(1, "p1", true), row(2)]);
+
+    await repo.updatePurchase("pur-1", { ...data, purchaseDate: new Date("2026-11-20") });
+
+    for (const [args] of installmentUpdate.mock.calls) {
+      expect(args.data).not.toHaveProperty("dueYear");
+    }
+    expect(installmentUpdate.mock.calls[0][0].data).toEqual(
+      expect.objectContaining({ transactionYear: 2026, transactionMonth: 11 }),
+    );
   });
 });

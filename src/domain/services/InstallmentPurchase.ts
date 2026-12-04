@@ -64,6 +64,16 @@ export function resolveFirstDueMonth(input: ResolveFirstDueMonthInput): BillingM
   return { year: input.purchaseYear, month: targetMonth };
 }
 
+/**
+ * Month an installment is counted in on the transactions view: the purchase month for
+ * installment 1, then one month later per installment, independent of card rules.
+ */
+export function transactionMonthOf(purchaseDate: Date, installmentNumber: number): BillingMonth {
+  const absolute =
+    purchaseDate.getUTCFullYear() * 12 + purchaseDate.getUTCMonth() + installmentNumber - 1;
+  return { year: Math.floor(absolute / 12), month: (absolute % 12) + 1 };
+}
+
 function roundCents(value: number): number {
   return Math.round(value * 100) / 100;
 }
@@ -89,23 +99,20 @@ export function createInstallments(input: CreateInstallmentsInput): InstallmentD
 
   validateBillingMonth(input.firstDue);
 
-  const purchaseYear = input.purchaseDate.getUTCFullYear();
-  const purchaseMonth = input.purchaseDate.getUTCMonth() + 1;
   const first = input.firstDue;
 
   // Convert first due to absolute month index for arithmetic
   const firstAbsolute = (first.year - 1) * 12 + (first.month - 1);
-  // Transaction month starts at purchase month, advances sequentially, independent of card rules
-  const purchaseAbsolute = (purchaseYear - 1) * 12 + (purchaseMonth - 1);
 
   return Array.from({ length: input.numberOfInstallments }, (_, i) => {
     const absolute = firstAbsolute + i;
     const dueYear = Math.floor(absolute / 12) + 1;
     const dueMonth = (absolute % 12) + 1;
 
-    const txAbsolute = purchaseAbsolute + i;
-    const transactionYear = Math.floor(txAbsolute / 12) + 1;
-    const transactionMonth = (txAbsolute % 12) + 1;
+    const { year: transactionYear, month: transactionMonth } = transactionMonthOf(
+      input.purchaseDate,
+      i + 1,
+    );
 
     const isLast = i === input.numberOfInstallments - 1;
     const amount = isLast

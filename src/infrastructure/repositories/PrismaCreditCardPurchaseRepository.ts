@@ -5,6 +5,7 @@ import type {
   ICreditCardPurchaseRepository,
   InstallmentRecord,
 } from "../../domain/repositories/ICreditCardPurchaseRepository";
+import { transactionMonthOf } from "../../domain/services/InstallmentPurchase";
 
 function purchaseToRecord(row: {
   id: string;
@@ -252,8 +253,11 @@ export class PrismaCreditCardPurchaseRepository implements ICreditCardPurchaseRe
           creditCardId: data.creditCardId,
         },
       }),
-      ...installments.flatMap((inst, i) => {
+      ...installments.map((inst, i) => {
+        const transaction = transactionMonthOf(data.purchaseDate, inst.installmentNumber);
         const fields = {
+          transactionYear: transaction.year,
+          transactionMonth: transaction.month,
           ...(isSplit
             ? {}
             : {
@@ -269,9 +273,7 @@ export class PrismaCreditCardPurchaseRepository implements ICreditCardPurchaseRe
               }
             : {}),
         };
-        return Object.keys(fields).length === 0
-          ? []
-          : [this.prisma.installment.update({ where: { id: inst.id }, data: fields })];
+        return this.prisma.installment.update({ where: { id: inst.id }, data: fields });
       }),
     ]);
   }

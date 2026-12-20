@@ -79,4 +79,21 @@ describe("useLedgerList — active filters", () => {
     act(() => result.current.setFilter("search", "r1"));
     expect(result.current.activeFilterCount).toBe(2);
   });
+
+  it("falls back to the last page when the rows shrink under it", () => {
+    const { result, rerender } = renderHook(({ list }) => useLedgerList(list), {
+      initialProps: { list: rows },
+    });
+    act(() => result.current.setPage(1));
+    expect(result.current.pageRows).toHaveLength(5);
+
+    rerender({ list: rows.slice(0, 20) });
+    expect(result.current.page).toBe(0);
+    expect(result.current.totalPages).toBe(1);
+    expect(result.current.pageRows).toHaveLength(20);
+
+    rerender({ list: [] });
+    expect(result.current.page).toBe(0);
+    expect(result.current.pageRows).toHaveLength(0);
+  });
 });

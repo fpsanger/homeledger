@@ -49,6 +49,8 @@ export function useLedgerList(rows: LedgerRow[], initialPageSize = 20) {
   }
 
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  // Rows can shrink under the current page (a delete, another month): show the last page then.
+  const currentPage = Math.min(page, totalPages - 1);
   const activeFilterCount = Object.values(filters).filter((v) => v.length > 0).length;
 
   return {
@@ -59,12 +61,12 @@ export function useLedgerList(rows: LedgerRow[], initialPageSize = 20) {
     sortKey,
     sortDir,
     pickSort,
-    page,
+    page: currentPage,
     setPage,
     pageSize,
     setPageSize,
     totalPages,
     filteredCount: visible.length,
-    pageRows: visible.slice(page * pageSize, (page + 1) * pageSize),
+    pageRows: visible.slice(currentPage * pageSize, (currentPage + 1) * pageSize),
   };
 }

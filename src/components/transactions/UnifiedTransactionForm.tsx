@@ -414,11 +414,16 @@ function FormActions({
       )}
       <span className="hidden flex-1 sm:block" />
       {allowAddAnother && (
+        // Not a submit button: Enter in a field submits through the form's first submit button,
+        // and that must be the plain save.
         <Button
-          type="submit"
+          type="button"
           variant="outline"
           disabled={disabled}
-          onClick={() => onIntent(true)}
+          onClick={(e) => {
+            onIntent(true);
+            e.currentTarget.form?.requestSubmit();
+          }}
           className="h-11 sm:h-9"
         >
           Salvar e adicionar outra

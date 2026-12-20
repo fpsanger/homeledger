@@ -3,6 +3,7 @@
  */
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { UnifiedTransactionForm } from "@/components/transactions/UnifiedTransactionForm";
 
@@ -448,6 +449,25 @@ describe("UnifiedTransactionForm — sheet mode", () => {
     fireEvent.click(screen.getByRole("button", { name: "Salvar e adicionar outra" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(screen.getByLabelText("Pessoa")).toHaveValue("p1");
+  });
+
+  it("saves and closes when Enter is pressed in a field, not add-another", async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const onSuccess = jest.fn();
+    render(
+      <UnifiedTransactionForm
+        people={people}
+        categories={categories}
+        creditCards={creditCards}
+        initialValues={expense}
+        onSuccess={onSuccess}
+        onCancel={jest.fn()}
+        allowAddAnother
+      />,
+    );
+    await userEvent.type(screen.getByLabelText("Descrição"), "Padaria{Enter}");
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledWith({ addAnother: false }));
+    expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 
   it("reports a plain save as not adding another", async () => {

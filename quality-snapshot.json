@@ -3,7 +3,7 @@
     "statements": 65.37,
     "branches": 55.09,
     "functions": 59.07,
-    "lines": 65.88
+    "lines": 65.87
   },
   "violations": {
     "architecture": 0,

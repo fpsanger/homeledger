@@ -1,10 +1,9 @@
 "use client";
 
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMoney } from "@/components/dashboard/useMoney";
 import { MonthNav } from "@/components/monthly-view/MonthNav";
-import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { MONTHS_LONG } from "@/lib/months";
 import { countLabel } from "./LedgerList";
 
@@ -53,28 +52,20 @@ export function TransactionsHeader({
         >
           Lançar vários
         </Link>
-        <div className="flex">
-          <button
-            type="button"
-            onClick={onNew}
-            className="inline-flex h-9 items-center rounded-l-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            + Nova transação
-          </button>
-          <DropdownMenu
-            align="right"
-            items={[{ label: "Recorrente", onClick: onNewRecurring }]}
-            trigger={
-              <button
-                type="button"
-                aria-label="Mais tipos de lançamento"
-                className="inline-flex h-9 items-center rounded-r-lg border-l border-primary-foreground/25 bg-primary px-2 text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </button>
-            }
-          />
-        </div>
+        <button
+          type="button"
+          onClick={onNewRecurring}
+          className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted"
+        >
+          + Recorrente
+        </button>
+        <button
+          type="button"
+          onClick={onNew}
+          className="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          + Nova transação
+        </button>
       </div>
     </header>
   );

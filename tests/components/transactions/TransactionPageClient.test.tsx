@@ -168,8 +168,8 @@ describe("TransactionPageClient", () => {
     expect(screen.getByRole("dialog", { name: "Nova transação" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Mais tipos de lançamento" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Recorrente" }));
+    expect(screen.queryByRole("button", { name: "Mais tipos de lançamento" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "+ Recorrente" }));
     expect(
       await screen.findByRole("dialog", { name: "Nova transação recorrente" }),
     ).toBeInTheDocument();

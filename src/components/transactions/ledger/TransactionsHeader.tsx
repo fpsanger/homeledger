@@ -93,6 +93,7 @@ const CARDS = [
 /**
  * The month's income, expenses and balance. Desktop: three cards under the header. Phones: one
  * compact card with three columns, without "R$" so the amounts fit (the labels say it is money).
+ * A negative balance (spent more than came in) reads in red.
  */
 export function MonthSummary({ totals }: { totals: Totals }) {
   const { signed } = useMoney();
@@ -114,9 +115,11 @@ export function MonthSummary({ totals }: { totals: Totals }) {
           >
             <span className="text-xs text-muted-foreground lg:text-[13px]">{card.label}</span>
             <span
+              data-summary-value
               className={cn(
                 "truncate text-[15px] font-semibold tabular-nums tracking-tight lg:text-[22px]",
                 card.className,
+                card.key === "balance" && totals.balance < 0 && "text-destructive",
               )}
             >
               <span className="lg:hidden">{text.replace(/R\$\s/, "")}</span>

@@ -22,7 +22,7 @@ test.describe("bulk add", () => {
 
   test("entry point navigates from the transactions page", async ({ page }) => {
     await page.goto("/transactions");
-    await page.getByRole("button", { name: "Adicionar em Lote" }).click();
+    await page.getByRole("link", { name: "Lançar vários" }).click();
     await expect(page).toHaveURL(/\/transactions\/bulk-add$/);
     await expect(page.getByRole("heading", { name: "Adicionar em Lote" })).toBeVisible();
   });
@@ -71,7 +71,7 @@ test.describe("bulk add", () => {
       await expect(row).toBeVisible();
       await row.getByRole("button", { name: "Ações" }).click();
       // Dropdown menu items are portaled to document.body, so query at page level.
-      await page.getByRole("button", { name: "Excluir" }).click();
+      await page.getByRole("menuitem", { name: "Excluir" }).click();
       await expect(page.getByRole("row").filter({ hasText: description })).not.toBeVisible();
     }
   });

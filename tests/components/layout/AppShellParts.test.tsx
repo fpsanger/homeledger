@@ -43,7 +43,11 @@ describe("PersonSwitcher", () => {
 });
 
 describe("Sidebar", () => {
-  function renderSidebar(pathname: string, pendingCount = 0) {
+  function renderSidebar(
+    pathname: string,
+    pendingCount = 0,
+    extra: { collapsed?: boolean; onToggleCollapsed?: () => void } = {},
+  ) {
     return render(
       <Sidebar
         pathname={pathname}
@@ -52,9 +56,39 @@ describe("Sidebar", () => {
         personId=""
         onPersonChange={jest.fn()}
         onOpenSearch={jest.fn()}
+        collapsed={extra.collapsed ?? false}
+        onToggleCollapsed={extra.onToggleCollapsed ?? jest.fn()}
       />,
     );
   }
+
+  it("collapses from a button that says what it does", async () => {
+    const onToggle = jest.fn();
+    renderSidebar("/dashboard", 0, { onToggleCollapsed: onToggle });
+    const button = screen.getByRole("button", { name: "Recolher menu" });
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(button);
+    expect(onToggle).toHaveBeenCalled();
+  });
+
+  it("keeps every section reachable by name when collapsed, with a hover label", () => {
+    renderSidebar("/transactions", 3, { collapsed: true });
+    const link = screen.getByRole("link", { name: "Transações" });
+    expect(link).toHaveAttribute("aria-current", "page");
+    expect(link).toHaveAttribute("title", "Transações");
+    expect(screen.getByRole("status", { name: "3 compras para revisar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Expandir menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Buscar ou ir para…" })).toBeInTheDocument();
+  });
+
+  it("swaps the person segments for a compact menu when collapsed", () => {
+    renderSidebar("/dashboard", 0, { collapsed: true });
+    expect(screen.queryByRole("button", { name: "Felipe" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Visualizar como: Casa" })).toBeInTheDocument();
+  });
 
   it("marks the section of the current route", () => {
     renderSidebar("/loyalty/abc");

@@ -3,6 +3,7 @@
  */
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { UnifiedTransactionForm } from "@/components/transactions/UnifiedTransactionForm";
 
@@ -391,5 +392,98 @@ describe("UnifiedTransactionForm — split credit card purchase", () => {
         { personId: "p2", amount: 150 },
       ],
     });
+  });
+});
+
+describe("UnifiedTransactionForm — sheet mode", () => {
+  const expense = { ...baseInitialValues, personId: "p1", amount: "10,00" };
+
+  it("hides its own type toggle when the type is controlled", () => {
+    render(
+      <UnifiedTransactionForm
+        people={people}
+        categories={categories}
+        creditCards={creditCards}
+        type="income"
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Despesa" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Adicionar Receita" })).toBeInTheDocument();
+  });
+
+  it("offers cancel and save-and-add-another, and reports which save was used", async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const onSuccess = jest.fn();
+    const onCancel = jest.fn();
+    render(
+      <UnifiedTransactionForm
+        people={people}
+        categories={categories}
+        creditCards={creditCards}
+        initialValues={expense}
+        onSuccess={onSuccess}
+        onCancel={onCancel}
+        allowAddAnother
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onCancel).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Salvar e adicionar outra" }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledWith({ addAnother: true }));
+  });
+
+  it("keeps the person after save-and-add-another", async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    render(
+      <UnifiedTransactionForm
+        people={people}
+        categories={categories}
+        creditCards={creditCards}
+        defaultPersonId="p1"
+        initialValues={expense}
+        allowAddAnother
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Salvar e adicionar outra" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(screen.getByLabelText("Pessoa")).toHaveValue("p1");
+  });
+
+  it("saves and closes when Enter is pressed in a field, not add-another", async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const onSuccess = jest.fn();
+    render(
+      <UnifiedTransactionForm
+        people={people}
+        categories={categories}
+        creditCards={creditCards}
+        initialValues={expense}
+        onSuccess={onSuccess}
+        onCancel={jest.fn()}
+        allowAddAnother
+      />,
+    );
+    await userEvent.type(screen.getByLabelText("Descrição"), "Padaria{Enter}");
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledWith({ addAnother: false }));
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a plain save as not adding another", async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const onSuccess = jest.fn();
+    render(
+      <UnifiedTransactionForm
+        people={people}
+        categories={categories}
+        creditCards={creditCards}
+        initialValues={expense}
+        onSuccess={onSuccess}
+        allowAddAnother
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar Despesa" }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledWith({ addAnother: false }));
   });
 });

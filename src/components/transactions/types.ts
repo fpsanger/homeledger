@@ -19,6 +19,8 @@ export type Transaction = {
   paymentMethod: string;
   categoryId?: string | null;
   source?: string | null;
+  /** A projection of a recurring rule, not a stored transaction. */
+  isRecurring?: boolean;
 };
 
 export type Installment = {

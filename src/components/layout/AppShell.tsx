@@ -7,6 +7,7 @@ import { usePendingCount } from "@/hooks/usePendingCount";
 import { CommandPalette } from "./CommandPalette";
 import { MobileTabBar, MobileTopBar, MoreSheet } from "./MobileNav";
 import { Sidebar } from "./Sidebar";
+import { useSidebarCollapsed } from "./useSidebarCollapsed";
 
 /**
  * App frame: sidebar on desktop (lg+), top bar + bottom tabs on phones and tablets.
@@ -18,6 +19,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { people, personId, setPersonId } = useGlobalPerson();
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const sidebar = useSidebarCollapsed();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: close the sheet on every navigation
   useEffect(() => setMoreOpen(false), [pathname]);
@@ -33,6 +35,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         personId={personId}
         onPersonChange={setPersonId}
         onOpenSearch={() => setSearchOpen(true)}
+        collapsed={sidebar.collapsed}
+        onToggleCollapsed={sidebar.toggle}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar people={people} personId={personId} onPersonChange={setPersonId} />

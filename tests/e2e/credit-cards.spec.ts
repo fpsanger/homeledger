@@ -51,7 +51,7 @@ test.describe("cartões de crédito", () => {
 
     await cardRow.getByRole("button").click();
     // Dropdown menu items are portaled to document.body, so query at page level.
-    await page.getByRole("button", { name: "Excluir" }).click();
+    await page.getByRole("menuitem", { name: "Excluir" }).click();
 
     await expect(page.getByText("Cartão excluído.")).toBeVisible();
     await expect(cardRow).not.toBeVisible();

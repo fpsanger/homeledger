@@ -40,7 +40,8 @@ export function PersonSwitcher({ people, value, onChange, className }: Props) {
   return (
     <fieldset
       className={cn(
-        "flex gap-0.5 rounded-[10px] border border-border bg-surface-2 p-[3px]",
+        // min-w-0: a fieldset otherwise refuses to shrink below its buttons and overflows.
+        "flex min-w-0 gap-0.5 rounded-[10px] border border-border bg-surface-2 p-[3px]",
         className,
       )}
     >
@@ -54,7 +55,7 @@ export function PersonSwitcher({ people, value, onChange, className }: Props) {
             aria-pressed={selected}
             onClick={() => onChange(o.id)}
             className={cn(
-              "h-8 flex-1 rounded-[7px] px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "h-8 min-w-0 flex-1 truncate rounded-[7px] px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               selected
                 ? "bg-card font-semibold text-foreground shadow-sm shadow-black/10"
                 : "text-muted-foreground hover:text-foreground",

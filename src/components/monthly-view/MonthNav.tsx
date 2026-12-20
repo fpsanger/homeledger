@@ -28,6 +28,8 @@ type Props = {
   labelClassName?: string;
   /** Another year param kept equal to this nav's year (the dashboard's `annualYear`). */
   linkedYearParam?: string;
+  /** Small line under the month name (the Transações page shows the entry count on phones). */
+  subtitle?: string;
 };
 
 export function MonthNav({
@@ -37,6 +39,7 @@ export function MonthNav({
   paramPrefix = "",
   labelClassName = "font-semibold text-sm w-36 text-center select-none",
   linkedYearParam,
+  subtitle,
 }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -80,6 +83,11 @@ export function MonthNav({
       </button>
       <span className={labelClassName}>
         {MONTH_NAMES[month - 1]} {year}
+        {subtitle && (
+          <span className="block text-xs font-normal text-muted-foreground tabular-nums">
+            {subtitle}
+          </span>
+        )}
       </span>
       <button
         type="button"

@@ -1,16 +1,16 @@
 {
   "coverage": {
-    "statements": 57.4,
-    "branches": 46.89,
-    "functions": 50.68,
-    "lines": 57.9
+    "statements": 65.87,
+    "branches": 55.81,
+    "functions": 59.92,
+    "lines": 66.39
   },
   "violations": {
     "architecture": 0,
     "circularDependencies": 0,
     "complexity": 0,
     "oversizedFiles": 1,
-    "oversizedFunctions": 17
+    "oversizedFunctions": 15
   },
   "details": {
     "architecture": [],
@@ -242,33 +242,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (154). Maximum allowed is 80.",
-        "category": "lint/complexity/noExcessiveLinesPerFunction",
-        "location": {
-          "path": "src/components/monthly-view/TransactionTable.tsx",
-          "start": {
-            "line": 32,
-            "column": 8
-          },
-          "end": {
-            "line": 258,
-            "column": 2
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "This function has too many lines (99). Maximum allowed is 80.",
+        "message": "This function has too many lines (89). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/transactions/RecurringTransactionForm.tsx",
           "start": {
-            "line": 35,
+            "line": 58,
             "column": 8
           },
           "end": {
-            "line": 200,
+            "line": 204,
             "column": 2
           }
         },
@@ -276,33 +259,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (213). Maximum allowed is 80.",
-        "category": "lint/complexity/noExcessiveLinesPerFunction",
-        "location": {
-          "path": "src/components/transactions/TransactionPageClient.tsx",
-          "start": {
-            "line": 70,
-            "column": 8
-          },
-          "end": {
-            "line": 405,
-            "column": 2
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "This function has too many lines (200). Maximum allowed is 80.",
+        "message": "This function has too many lines (209). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/transactions/UnifiedTransactionForm.tsx",
           "start": {
-            "line": 59,
+            "line": 66,
             "column": 8
           },
           "end": {
-            "line": 331,
+            "line": 349,
             "column": 2
           }
         },

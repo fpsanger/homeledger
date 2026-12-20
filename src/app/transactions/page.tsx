@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { TransactionPageClient } from "@/components/transactions/TransactionPageClient";
-import { PageHeader } from "@/components/ui/page-header";
 
 type Person = { id: string; name: string };
 type Category = { id: string; name: string; parentId: string | null };
@@ -71,27 +70,16 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        eyebrow="Finanças"
-        title="Transações"
-        description={
-          transactions.length > 0
-            ? `${transactions.length} transações no mês. Compras feitas no mês, não é a visão da fatura do cartão.`
-            : "Compras feitas no mês, não é a visão da fatura do cartão."
-        }
-      />
-      <TransactionPageClient
-        year={year}
-        month={month}
-        people={people}
-        currentPersonId={globalPersonId}
-        categories={categories}
-        creditCards={creditCards}
-        transactions={transactions}
-        installments={installments}
-        openNewTransaction={searchParams.new === "1"}
-      />
-    </div>
+    <TransactionPageClient
+      year={year}
+      month={month}
+      people={people}
+      currentPersonId={globalPersonId}
+      categories={categories}
+      creditCards={creditCards}
+      transactions={transactions}
+      installments={installments}
+      openNewTransaction={searchParams.new === "1"}
+    />
   );
 }

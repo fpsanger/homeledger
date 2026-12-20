@@ -1,9 +1,9 @@
 {
   "coverage": {
-    "statements": 65.54,
-    "branches": 55.29,
-    "functions": 59.39,
-    "lines": 66.04
+    "statements": 65.57,
+    "branches": 55.24,
+    "functions": 59.43,
+    "lines": 66.08
   },
   "violations": {
     "architecture": 0,
@@ -242,16 +242,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (99). Maximum allowed is 80.",
+        "message": "This function has too many lines (89). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/transactions/RecurringTransactionForm.tsx",
           "start": {
-            "line": 35,
+            "line": 58,
             "column": 8
           },
           "end": {
-            "line": 200,
+            "line": 204,
             "column": 2
           }
         },

@@ -159,6 +159,7 @@ function TransactionSheets({
           categories={categories}
           defaultPersonId={currentPersonId}
           onSuccess={onCloseRecurring}
+          onCancel={onCloseRecurring}
         />
       </Sheet>
       <EditTransactionDialog

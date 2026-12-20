@@ -12,7 +12,7 @@ test.describe("transactions", () => {
     await expect(page.getByRole("button", { name: "+ Nova transação" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Lançar vários" })).toBeVisible();
     await expect(page.getByRole("searchbox", { name: "Buscar" }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "+ Tipo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Tipo/ })).toBeVisible();
   });
 
   test("new-transaction sheet opens and closes", async ({ page }) => {
@@ -58,7 +58,7 @@ test.describe("transactions", () => {
 
     await row.getByRole("button", { name: "Ações" }).click();
     // Dropdown menu items are portaled to document.body, so query at page level.
-    await page.getByRole("button", { name: "Excluir" }).click();
+    await page.getByRole("menuitem", { name: "Excluir" }).click();
 
     await expect(page.getByText("Transação excluída.")).toBeVisible();
     await expect(page.getByRole("row").filter({ hasText: description })).not.toBeVisible();

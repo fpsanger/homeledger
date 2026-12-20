@@ -67,7 +67,7 @@ test.describe("milhas", () => {
 
       await row.getByRole("button", { name: "Ações" }).click();
       // Dropdown menu items are portaled to document.body, so query at page level.
-      await page.getByRole("button", { name: "Excluir" }).click();
+      await page.getByRole("menuitem", { name: "Excluir" }).click();
 
       await expect(page.getByText("Transação excluída.")).toBeVisible();
       await expect(row).not.toBeVisible();

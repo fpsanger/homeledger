@@ -49,7 +49,7 @@ export function useLedgerList(rows: LedgerRow[], initialPageSize = 20) {
   }
 
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
-  const activeFilterCount = Object.values(filters).filter((v) => v !== "").length;
+  const activeFilterCount = Object.values(filters).filter((v) => v.length > 0).length;
 
   return {
     filters,

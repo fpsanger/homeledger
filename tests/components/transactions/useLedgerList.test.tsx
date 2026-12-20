@@ -51,7 +51,7 @@ describe("useLedgerList", () => {
   it("filters, counts active filters, resets the page and clears", () => {
     const { result } = renderHook(() => useLedgerList(rows));
     act(() => result.current.setPage(1));
-    act(() => result.current.setFilter("type", "INCOME"));
+    act(() => result.current.setFilter("types", ["INCOME"]));
     expect(result.current.page).toBe(0);
     expect(result.current.filteredCount).toBe(1);
     expect(result.current.activeFilterCount).toBe(1);
@@ -66,5 +66,16 @@ describe("useLedgerList", () => {
     act(() => result.current.setPageSize(50));
     expect(result.current.page).toBe(0);
     expect(result.current.totalPages).toBe(1);
+  });
+});
+
+describe("useLedgerList — active filters", () => {
+  it("counts a filter once however many values it has, and ignores empty ones", () => {
+    const { result } = renderHook(() => useLedgerList(rows));
+    act(() => result.current.setFilter("types", ["INCOME", "EXPENSE"]));
+    act(() => result.current.setFilter("payments", []));
+    expect(result.current.activeFilterCount).toBe(1);
+    act(() => result.current.setFilter("search", "r1"));
+    expect(result.current.activeFilterCount).toBe(2);
   });
 });

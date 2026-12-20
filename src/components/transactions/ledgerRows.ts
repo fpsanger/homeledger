@@ -35,24 +35,30 @@ type LedgerRowBase = {
 
 export type LedgerSortKey = "date" | "amount";
 export type LedgerSortDir = "asc" | "desc";
-export type LedgerTypeFilter = "" | Transaction["type"];
+export type LedgerType = Transaction["type"];
 
+/**
+ * Each list filter keeps the selected values; an empty list means "any". A row passes a filter
+ * when it matches any of its values, and must pass every filter.
+ */
 export type LedgerFilters = {
   search: string;
-  type: LedgerTypeFilter;
-  /** Parent category id. */
-  categoryId: string;
-  personId: string;
-  /** Payment label, as shown in the list. */
-  payment: string;
+  types: LedgerType[];
+  /** Parent category ids. */
+  categoryIds: string[];
+  personIds: string[];
+  /** Payment labels, as shown in the list. */
+  payments: string[];
 };
+
+export type LedgerListFilter = Exclude<keyof LedgerFilters, "search">;
 
 export const EMPTY_LEDGER_FILTERS: LedgerFilters = {
   search: "",
-  type: "",
-  categoryId: "",
-  personId: "",
-  payment: "",
+  types: [],
+  categoryIds: [],
+  personIds: [],
+  payments: [],
 };
 
 type Card = { id: string; name: string };
@@ -151,12 +157,18 @@ function matchesSearch(row: LedgerRow, search: string): boolean {
   return fold(row.description).includes(q) || fold(row.categoryLabel ?? "").includes(q);
 }
 
+function anyOf<T>(selected: T[], value: T | null): boolean {
+  return selected.length === 0 || (value !== null && selected.includes(value));
+}
+
 function matchesFilters(row: LedgerRow, filters: LedgerFilters): boolean {
-  if (filters.type && row.type !== filters.type) return false;
-  if (filters.personId && row.personId !== filters.personId) return false;
-  if (filters.payment && row.payment !== filters.payment) return false;
-  if (filters.categoryId && row.categoryParentId !== filters.categoryId) return false;
-  return matchesSearch(row, filters.search);
+  return (
+    anyOf(filters.types, row.type) &&
+    anyOf(filters.personIds, row.personId) &&
+    anyOf(filters.payments, row.payment) &&
+    anyOf(filters.categoryIds, row.categoryParentId) &&
+    matchesSearch(row, filters.search)
+  );
 }
 
 export function filterLedgerRows(rows: LedgerRow[], filters: LedgerFilters): LedgerRow[] {
@@ -188,8 +200,17 @@ export function ledgerTotals(rows: LedgerRow[]) {
   return { income, expenses, balance: income - expenses };
 }
 
-export function paymentOptions(rows: LedgerRow[]): string[] {
-  return Array.from(new Set(rows.map((r) => r.payment)));
+type FacetKey = "type" | "categoryParentId" | "personId" | "payment";
+
+/** How many rows carry each value of a facet, in first-seen order (rows without one are skipped). */
+export function facetCounts(rows: LedgerRow[], key: FacetKey): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const value = row[key];
+    if (value === null) continue;
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return counts;
 }
 
 /** "19 dez": the list is always one month, so the year is noise. */

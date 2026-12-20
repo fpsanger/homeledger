@@ -3,15 +3,9 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { PENDING_HREF } from "@/components/layout/PendingCountBadge";
+import { FacetedFilter, type FacetOption } from "@/components/ui/faceted-filter";
 import { cn } from "@/lib/utils";
-import type { LedgerFilters, LedgerTypeFilter } from "../ledgerRows";
-import { type ChipOption, FilterChip } from "./FilterChip";
-
-const TYPE_OPTIONS: ChipOption[] = [
-  { value: "EXPENSE", label: "Despesas" },
-  { value: "INCOME", label: "Receitas" },
-  { value: "INVESTMENT", label: "Investimentos" },
-];
+import type { LedgerFilters, LedgerType } from "../ledgerRows";
 
 type SetFilter = <K extends keyof LedgerFilters>(key: K, value: LedgerFilters[K]) => void;
 
@@ -48,22 +42,23 @@ export function SearchField({
   );
 }
 
-/** Desktop filter strip: month, search and one chip per filter. */
+/** Desktop filter strip: month, search and one multi-select filter per facet. */
 export function TransactionFiltersBar({
   monthNav,
   filters,
   setFilter,
-  categoryOptions,
-  personOptions,
-  paymentOptions,
+  facets,
 }: {
   monthNav: React.ReactNode;
   filters: LedgerFilters;
   setFilter: SetFilter;
-  categoryOptions: ChipOption[];
-  /** Empty when the page already shows one person (the person switcher), which hides the chip. */
-  personOptions: ChipOption[];
-  paymentOptions: ChipOption[];
+  facets: {
+    types: FacetOption[];
+    categories: FacetOption[];
+    /** Empty when the page already shows one person (the person switcher). */
+    people: FacetOption[];
+    payments: FacetOption[];
+  };
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-2.5">
@@ -73,57 +68,66 @@ export function TransactionFiltersBar({
         onChange={(v) => setFilter("search", v)}
         className="flex-[1_1_220px]"
       />
-      <FilterChip
-        label="Tipo"
-        options={TYPE_OPTIONS}
-        value={filters.type}
-        onChange={(v) => setFilter("type", v as LedgerTypeFilter)}
+      <FacetedFilter
+        title="Tipo"
+        options={facets.types}
+        selected={filters.types}
+        onChange={(v) => setFilter("types", v as LedgerType[])}
       />
-      <FilterChip
-        label="Categoria"
-        options={categoryOptions}
-        value={filters.categoryId}
-        onChange={(v) => setFilter("categoryId", v)}
+      <FacetedFilter
+        title="Categoria"
+        options={facets.categories}
+        selected={filters.categoryIds}
+        onChange={(v) => setFilter("categoryIds", v)}
       />
-      <FilterChip
-        label="Pessoa"
-        options={personOptions}
-        value={filters.personId}
-        onChange={(v) => setFilter("personId", v)}
-      />
-      <FilterChip
-        label="Pagamento"
-        options={paymentOptions}
-        value={filters.payment}
-        onChange={(v) => setFilter("payment", v)}
+      {facets.people.length > 0 && (
+        <FacetedFilter
+          title="Pessoa"
+          options={facets.people}
+          selected={filters.personIds}
+          onChange={(v) => setFilter("personIds", v)}
+        />
+      )}
+      <FacetedFilter
+        title="Pagamento"
+        options={facets.payments}
+        selected={filters.payments}
+        onChange={(v) => setFilter("payments", v)}
       />
     </div>
   );
 }
 
-const MOBILE_TYPES: { value: LedgerTypeFilter; label: string }[] = [
-  { value: "", label: "Todas" },
-  { value: "EXPENSE", label: "Despesas" },
-  { value: "INCOME", label: "Receitas" },
+const MOBILE_TYPES: { value: LedgerType[]; label: string }[] = [
+  { value: [], label: "Todas" },
+  { value: ["EXPENSE"], label: "Despesas" },
+  { value: ["INCOME"], label: "Receitas" },
 ];
+
+function sameTypes(a: LedgerType[], b: LedgerType[]): boolean {
+  return a.length === b.length && a.every((t) => b.includes(t));
+}
 
 const chipClass =
   "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-3 text-sm transition-colors";
 
-/** Phone filter strip: quick type chips, plus a shortcut to purchases waiting for review. */
+/**
+ * Phone filter strip: quick type chips (one at a time), plus a shortcut to purchases waiting for
+ * review. A mix picked on desktop shows no chip as active.
+ */
 export function MobileTypeChips({
-  type,
+  types,
   onChange,
   pendingCount,
 }: {
-  type: LedgerTypeFilter;
-  onChange: (type: LedgerTypeFilter) => void;
+  types: LedgerType[];
+  onChange: (types: LedgerType[]) => void;
   pendingCount: number;
 }) {
   return (
     <div className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px] [scrollbar-width:none]">
       {MOBILE_TYPES.map((t) => {
-        const active = t.value === type;
+        const active = sameTypes(t.value, types);
         return (
           <button
             key={t.label}

@@ -1,9 +1,9 @@
 import {
   describeDetail,
   EMPTY_LEDGER_FILTERS,
+  facetCounts,
   filterLedgerRows,
   ledgerTotals,
-  paymentOptions,
   shortDate,
   sortLedgerRows,
   toLedgerRows,
@@ -121,23 +121,29 @@ describe("filterLedgerRows", () => {
   });
 
   it("filters expenses including card installments", () => {
-    expect(ids({ type: "EXPENSE" })).toEqual(["transaction:a", "installment:i1"]);
+    expect(ids({ types: ["EXPENSE"] })).toEqual(["transaction:a", "installment:i1"]);
   });
 
-  it("filters income", () => {
-    expect(ids({ type: "INCOME" })).toEqual(["transaction:b"]);
+  it("matches any of several selected values", () => {
+    expect(ids({ types: ["INCOME", "INVESTMENT"] })).toEqual(["transaction:b", "transaction:c"]);
+    expect(ids({ categoryIds: ["food", "home"] })).toEqual(["transaction:a", "installment:i1"]);
   });
 
   it("filters by parent category", () => {
-    expect(ids({ categoryId: "food" })).toEqual(["transaction:a"]);
+    expect(ids({ categoryIds: ["food"] })).toEqual(["transaction:a"]);
   });
 
   it("filters by person", () => {
-    expect(ids({ personId: "p2" })).toEqual(["installment:i1"]);
+    expect(ids({ personIds: ["p2"] })).toEqual(["installment:i1"]);
   });
 
   it("filters by payment label", () => {
-    expect(ids({ payment: "Nubank" })).toEqual(["installment:i1"]);
+    expect(ids({ payments: ["Nubank"] })).toEqual(["installment:i1"]);
+  });
+
+  it("combines different filters with AND", () => {
+    expect(ids({ types: ["EXPENSE"], payments: ["PIX"] })).toEqual(["transaction:a"]);
+    expect(ids({ types: ["INCOME"], payments: ["Nubank"] })).toEqual([]);
   });
 
   it("searches description and category, ignoring case and accents", () => {
@@ -201,10 +207,26 @@ describe("ledgerTotals", () => {
   });
 });
 
-describe("paymentOptions", () => {
-  it("lists distinct payment labels in first-seen order", () => {
-    const all = rows([tx({ id: "a" }), tx({ id: "b" })], [inst()]);
-    expect(paymentOptions(all)).toEqual(["PIX", "Nubank"]);
+describe("facetCounts", () => {
+  it("counts rows per value of a facet", () => {
+    const all = rows(
+      [tx({ id: "a" }), tx({ id: "b" }), tx({ id: "c", paymentMethod: "BOLETO" })],
+      [inst()],
+    );
+    expect(facetCounts(all, "payment")).toEqual(
+      new Map([
+        ["PIX", 2],
+        ["Boleto", 1],
+        ["Nubank", 1],
+      ]),
+    );
+    expect(facetCounts(all, "categoryParentId").get("food")).toBe(3);
+    expect(facetCounts(all, "type").get("EXPENSE")).toBe(4);
+  });
+
+  it("skips rows without a value", () => {
+    const all = rows([tx({ categoryId: null })]);
+    expect(facetCounts(all, "categoryParentId").size).toBe(0);
   });
 });
 

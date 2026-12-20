@@ -5,7 +5,7 @@ import { MonthNav } from "@/components/monthly-view/MonthNav";
 import { Sheet } from "@/components/ui/sheet";
 import { usePendingCount } from "@/hooks/usePendingCount";
 import { EditRecurringDialog } from "./EditRecurringDialog";
-import type { ChipOption } from "./ledger/FilterChip";
+import { buildFacetOptions } from "./ledger/facetOptions";
 import { LedgerList } from "./ledger/LedgerList";
 import {
   MobileTypeChips,
@@ -13,7 +13,7 @@ import {
   TransactionFiltersBar,
 } from "./ledger/TransactionFiltersBar";
 import { MobileMonthSummary, TransactionsHeader } from "./ledger/TransactionsHeader";
-import { type LedgerRow, ledgerTotals, paymentOptions, toLedgerRows } from "./ledgerRows";
+import { type LedgerRow, ledgerTotals, toLedgerRows } from "./ledgerRows";
 import { NewTransactionSheet } from "./NewTransactionSheet";
 import { RecurringTransactionForm } from "./RecurringTransactionForm";
 import {
@@ -43,21 +43,6 @@ type Editing =
   | { kind: "installment"; i: Installment }
   | { kind: "purchase"; i: Installment }
   | null;
-
-function categoryOptions(rows: LedgerRow[]): ChipOption[] {
-  const seen = new Map<string, string>();
-  for (const r of rows) {
-    if (r.categoryParentId && r.categoryLabel) seen.set(r.categoryParentId, r.categoryLabel);
-  }
-  return Array.from(seen).map(([value, label]) => ({ value, label }));
-}
-
-/** People to filter by: only in the household view, and only those with rows this month. */
-function personOptions(rows: LedgerRow[], people: Person[], currentPersonId: string) {
-  if (currentPersonId) return [];
-  const present = new Set(rows.map((r) => r.personId));
-  return people.filter((p) => present.has(p.id)).map((p) => ({ value: p.id, label: p.name }));
-}
 
 export function TransactionPageClient(props: Props) {
   const { year, month, people, currentPersonId = "", categories, creditCards } = props;
@@ -238,8 +223,8 @@ function ListFilters({
           />
         )}
         <MobileTypeChips
-          type={list.filters.type}
-          onChange={(t) => list.setFilter("type", t)}
+          types={list.filters.types}
+          onChange={(t) => list.setFilter("types", t)}
           pendingCount={pendingCount}
         />
       </div>
@@ -255,9 +240,7 @@ function ListFilters({
           }
           filters={list.filters}
           setFilter={list.setFilter}
-          categoryOptions={categoryOptions(rows)}
-          personOptions={personOptions(rows, people, currentPersonId)}
-          paymentOptions={paymentOptions(rows).map((p) => ({ value: p, label: p }))}
+          facets={buildFacetOptions(rows, people, currentPersonId)}
         />
       </div>
     </>

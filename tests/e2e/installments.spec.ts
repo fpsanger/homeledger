@@ -149,7 +149,7 @@ test.describe("fatura cartão", () => {
 
     await row.getByRole("button", { name: "Ações" }).click();
     // Dropdown menu items are portaled to document.body, so query at page level.
-    await page.getByRole("button", { name: "Excluir compra" }).click();
+    await page.getByRole("menuitem", { name: "Excluir compra" }).click();
 
     await expect(page.getByText("Compra excluída.")).toBeVisible();
     await expect(page.getByRole("row").filter({ hasText: description })).not.toBeVisible();
@@ -218,7 +218,7 @@ test.describe("fatura cartão", () => {
     // A split purchase is a single CreditCardPurchase with one Installment row per person, so
     // deleting it removes both people's rows in one action.
     await rows.first().getByRole("button", { name: "Ações" }).click();
-    await page.getByRole("button", { name: "Excluir compra" }).click();
+    await page.getByRole("menuitem", { name: "Excluir compra" }).click();
     await expect(page.getByText("Compra excluída.")).toBeVisible();
     await expect(page.getByRole("row").filter({ hasText: description })).toHaveCount(0);
   });
@@ -272,7 +272,7 @@ test.describe("fatura cartão", () => {
     await expect(row).toContainText("1/3");
 
     await row.getByRole("button", { name: "Ações" }).click();
-    await page.getByRole("button", { name: "Excluir compra" }).click();
+    await page.getByRole("menuitem", { name: "Excluir compra" }).click();
     await expect(page.getByText("Compra excluída.")).toBeVisible();
     await expect(page.getByRole("row").filter({ hasText: description })).toHaveCount(0);
   });

@@ -14,6 +14,15 @@ jest.mock("@/components/ui/category-combobox", () => ({ CategoryCombobox: () => 
 jest.mock("@/components/ui/date-picker", () => ({ DatePicker: () => null }));
 jest.mock("@/components/ui/currency-input", () => ({ CurrencyInput: () => null }));
 
+// cmdk observes its list element's size; jsdom has no ResizeObserver.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+global.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
+Element.prototype.scrollIntoView = jest.fn();
+
 const people = [
   { id: "p1", name: "Ana" },
   { id: "p2", name: "Felipe" },
@@ -118,14 +127,29 @@ describe("TransactionPageClient", () => {
     expect(screen.getByText("Ordenado por valor · maior valor primeiro")).toBeInTheDocument();
   });
 
-  it("filters with a chip and clears it with its ✕", () => {
+  it("filters by several payments at once and clears them", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "+ Pagamento" }));
-    fireEvent.click(screen.getByRole("button", { name: "Nubank" }));
+    fireEvent.click(screen.getByRole("button", { name: /Pagamento/ }));
+    const list = await screen.findByRole("listbox");
+    fireEvent.click(within(list).getByRole("option", { name: /Nubank/ }));
     expect(bodyRows()).toHaveLength(1);
     expect(screen.getByText("1 de 3 lançamentos")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Remover filtro Pagamento: Nubank" }));
+    fireEvent.click(within(list).getByRole("option", { name: /PIX/ }));
+    expect(bodyRows()).toHaveLength(2);
+    expect(screen.getByRole("button", { name: /Pagamento/ })).toHaveTextContent("Nubank");
+    fireEvent.click(within(list).getByRole("option", { name: "Limpar filtro" }));
     expect(bodyRows()).toHaveLength(3);
+  });
+
+  it("shows how many rows each filter value has", async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /Tipo/ }));
+    const list = await screen.findByRole("listbox");
+    expect(
+      within(list)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Despesas2", "Receitas1"]);
   });
 
   it("says when filters hide everything and offers to clear them", () => {
@@ -138,15 +162,17 @@ describe("TransactionPageClient", () => {
     expect(bodyRows()).toHaveLength(3);
   });
 
-  it("opens the new-transaction and recurring sheets from the header", () => {
+  it("opens the new-transaction and recurring sheets from the header", async () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "+ Nova transação" }));
     expect(screen.getByRole("dialog", { name: "Nova transação" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Mais tipos de lançamento" }));
-    fireEvent.click(screen.getByRole("button", { name: "Recorrente" }));
-    expect(screen.getByRole("dialog", { name: "Nova transação recorrente" })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Recorrente" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Nova transação recorrente" }),
+    ).toBeInTheDocument();
   });
 
   it("opens the edit sheet when a row is clicked", () => {

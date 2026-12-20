@@ -1,16 +1,16 @@
 {
   "coverage": {
-    "statements": 50.24,
-    "branches": 39.07,
-    "functions": 43.49,
-    "lines": 50.72
+    "statements": 57.4,
+    "branches": 46.89,
+    "functions": 50.68,
+    "lines": 57.9
   },
   "violations": {
     "architecture": 0,
     "circularDependencies": 0,
     "complexity": 0,
     "oversizedFiles": 1,
-    "oversizedFunctions": 18
+    "oversizedFunctions": 17
   },
   "details": {
     "architecture": [],
@@ -19,7 +19,7 @@
     "oversizedFiles": [
       {
         "severity": "warning",
-        "message": "This file has too many lines (409). Maximum allowed is 400.",
+        "message": "This file has too many lines (411). Maximum allowed is 400.",
         "category": "lint/nursery/noExcessiveLinesPerFile",
         "location": {
           "path": "src/infrastructure/repositories/PrismaCreditCardPurchaseRepository.ts",
@@ -28,7 +28,7 @@
             "column": 1
           },
           "end": {
-            "line": 409,
+            "line": 411,
             "column": 2
           }
         },
@@ -157,33 +157,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (106). Maximum allowed is 80.",
+        "message": "This function has too many lines (94). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
-          "path": "src/components/dashboard/IncomeExpenseBalanceCard.tsx",
+          "path": "src/components/dashboard/MonthByMonth.tsx",
           "start": {
-            "line": 104,
-            "column": 8
+            "line": 110,
+            "column": 1
           },
           "end": {
-            "line": 248,
-            "column": 2
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "This function has too many lines (151). Maximum allowed is 80.",
-        "category": "lint/complexity/noExcessiveLinesPerFunction",
-        "location": {
-          "path": "src/components/layout/TopNav.tsx",
-          "start": {
-            "line": 39,
-            "column": 8
-          },
-          "end": {
-            "line": 307,
+            "line": 233,
             "column": 2
           }
         },
@@ -230,11 +213,11 @@
         "location": {
           "path": "src/components/loyalty/LoyaltyProgramDetail.tsx",
           "start": {
-            "line": 50,
+            "line": 56,
             "column": 8
           },
           "end": {
-            "line": 248,
+            "line": 256,
             "column": 2
           }
         },
@@ -293,16 +276,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (210). Maximum allowed is 80.",
+        "message": "This function has too many lines (213). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/transactions/TransactionPageClient.tsx",
           "start": {
-            "line": 69,
+            "line": 70,
             "column": 8
           },
           "end": {
-            "line": 399,
+            "line": 405,
             "column": 2
           }
         },

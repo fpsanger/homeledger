@@ -28,6 +28,29 @@ async function rowsForDescription(page: Page, description: string, expected = 1)
  * submits one must choose a bill. The current month keeps the purchase in the monthly view the
  * tests already search from.
  */
+/**
+ * Sets the shell's "Visualizar como" filter ("Casa" or a person's name). It renders as
+ * segmented buttons, or as a select when the household has many people; the visible copy
+ * (sidebar on desktop, top bar below lg) is the one used.
+ */
+async function chooseGlobalPerson(page: Page, name: string) {
+  const select = page.getByRole("combobox", { name: "Visualizar como" }).filter({ visible: true });
+  const option = select.locator("option", { hasText: name });
+  const button = page
+    .getByRole("group", { name: "Visualizar como" })
+    .filter({ visible: true })
+    .getByRole("button", { name, exact: true });
+
+  await expect.poll(async () => (await option.count()) + (await button.count())).toBeGreaterThan(0);
+  if ((await select.count()) > 0) {
+    await select.selectOption({ label: name });
+  } else {
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.waitForLoadState("networkidle");
+}
+
 async function pickBillingMonth(page: Page) {
   await page.locator("#u-billing-month").click();
   const label = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
@@ -56,7 +79,7 @@ test.describe("fatura cartão", () => {
     await expect(page.getByRole("button", { name: "←" })).toBeVisible();
     await expect(page.getByRole("button", { name: "→" })).toBeVisible();
     await expect(page.getByText("Total da fatura")).toBeVisible();
-    await expect(page.getByText("Cartões", { exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByText("Cartões", { exact: true })).toBeVisible();
     await expect(page.getByText("Parcelas")).toBeVisible();
     await expect(page.getByRole("main").getByText("Pessoas")).toBeVisible();
     await expect(page.getByRole("button", { name: "Nova compra" })).toBeVisible();
@@ -255,12 +278,7 @@ test.describe("fatura cartão", () => {
   });
 
   test("split defaults to the active global person filter", async ({ page }) => {
-    const globalPersonSelect = page.locator("header").getByRole("combobox").first();
-    await expect
-      .poll(() => globalPersonSelect.locator("option", { hasText: fixturePersonName }).count())
-      .toBeGreaterThan(0);
-    await globalPersonSelect.selectOption({ label: fixturePersonName });
-    await page.waitForLoadState("networkidle");
+    await chooseGlobalPerson(page, fixturePersonName);
 
     await page.getByRole("button", { name: "Nova compra" }).click();
 
@@ -308,8 +326,7 @@ test.describe("fatura cartão", () => {
     await expect(row).toHaveCount(1);
 
     // Reset the global filter so it doesn't leak into other tests.
-    await globalPersonSelect.selectOption({ label: "Todas as pessoas" });
-    await page.waitForLoadState("networkidle");
+    await chooseGlobalPerson(page, "Casa");
 
     // Clean up via the API rather than the UI: the filtered list view was still settling from
     // the just-reset global filter, which made the "Ações" menu an unreliable click target here.

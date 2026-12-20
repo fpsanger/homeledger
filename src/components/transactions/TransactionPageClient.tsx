@@ -2,7 +2,7 @@
 
 import { ListPlus, Plus, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePrivacy } from "@/components/layout/PrivacyProvider";
 import { InstallmentTable } from "@/components/monthly-view/InstallmentTable";
 import { MonthNav } from "@/components/monthly-view/MonthNav";
@@ -36,6 +36,7 @@ type Props = {
   creditCards: CreditCard[];
   transactions: Transaction[];
   installments: Installment[];
+  openNewTransaction?: boolean;
 };
 
 const PAYMENT_LABELS: Record<string, string> = {
@@ -75,10 +76,15 @@ export function TransactionPageClient({
   creditCards,
   transactions,
   installments,
+  openNewTransaction = false,
 }: Props) {
   const router = useRouter();
   const { hidden } = usePrivacy();
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(openNewTransaction);
+  // Reopen when "+" is tapped while already on this page (no remount).
+  useEffect(() => {
+    if (openNewTransaction) setDialogOpen(true);
+  }, [openNewTransaction]);
   const [recurringDialogOpen, setRecurringDialogOpen] = useState(false);
   const [investmentDialogOpen, setInvestmentDialogOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
@@ -333,20 +339,20 @@ export function TransactionPageClient({
           <SummaryCard
             icon={TrendingUp}
             label="Receitas"
-            value={combinedIncome > 0 ? `+${fmtCurrency(combinedIncome)}` : fmtCurrency(0)}
-            colorClass="text-green-600"
+            value={combinedIncome > 0 ? `+ ${fmtCurrency(combinedIncome)}` : fmtCurrency(0)}
+            colorClass="text-income"
           />
           <SummaryCard
             icon={TrendingDown}
             label="Despesas"
-            value={`-${fmtCurrency(combinedExpenses)}`}
-            colorClass="text-red-600"
+            value={`\u2212 ${fmtCurrency(combinedExpenses)}`}
+            colorClass="text-expense"
           />
           <SummaryCard
             icon={Wallet}
             label="Saldo"
-            value={`${combinedBalance >= 0 ? "+" : "-"}${fmtCurrency(Math.abs(combinedBalance))}`}
-            colorClass={combinedBalance >= 0 ? "text-green-700" : "text-red-700"}
+            value={`${combinedBalance < 0 ? "\u2212 " : ""}${fmtCurrency(Math.abs(combinedBalance))}`}
+            colorClass="text-foreground"
           />
         </div>
       </div>

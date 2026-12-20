@@ -12,7 +12,7 @@ import {
   SearchField,
   TransactionFiltersBar,
 } from "./ledger/TransactionFiltersBar";
-import { MobileMonthSummary, TransactionsHeader } from "./ledger/TransactionsHeader";
+import { MobileMonthNav, MonthSummary, TransactionsHeader } from "./ledger/TransactionsHeader";
 import { type LedgerRow, ledgerTotals, toLedgerRows } from "./ledgerRows";
 import { NewTransactionSheet } from "./NewTransactionSheet";
 import { RecurringTransactionForm } from "./RecurringTransactionForm";
@@ -80,15 +80,12 @@ export function TransactionPageClient(props: Props) {
   return (
     <div className="flex flex-col gap-3.5 lg:gap-5">
       <TransactionsHeader
-        year={year}
-        month={month}
-        count={rows.length}
-        totals={totals}
         onNew={() => setNewOpen(true)}
         onNewRecurring={() => setRecurringOpen(true)}
         onToggleSearch={() => setSearchOpen((o) => !o)}
       />
-      <MobileMonthSummary year={year} month={month} count={rows.length} totals={totals} />
+      <MobileMonthNav year={year} month={month} count={rows.length} />
+      <MonthSummary totals={totals} />
 
       <ListFilters
         list={list}
@@ -111,9 +108,6 @@ export function TransactionPageClient(props: Props) {
         actionsFor={actionsFor}
         busyKey={busyKey}
       />
-      <p className="text-xs text-muted-foreground">
-        Compras feitas no mês. Para o que vence em cada fatura, veja Faturas.
-      </p>
 
       <TransactionSheets
         newOpen={newOpen}

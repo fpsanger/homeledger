@@ -109,12 +109,28 @@ describe("TransactionPageClient", () => {
     expect(within(table()).getByText("Nubank")).toBeInTheDocument();
   });
 
-  it("shows the month's numbers in the header", () => {
+  it("summarizes the month's income, expenses and balance below the header", () => {
     renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Transações" })).toBeInTheDocument();
     const summary = screen.getByRole("region", { name: "Resumo do mês" });
-    expect(summary.textContent?.replace(/\s/g, " ")).toContain("+ 9.800,00");
-    expect(summary.textContent?.replace(/\s/g, " ")).toContain("− 786,40");
+    const card = (label: string) =>
+      within(summary)
+        .getByText(label)
+        .closest("[data-summary-card]")
+        ?.textContent?.replace(/\s/g, " ");
+    // Desktop cards show the currency; the compact phone card drops it to fit three columns.
+    expect(card("Receitas")).toContain("+ R$ 9.800,00");
+    expect(card("Despesas")).toContain("− R$ 786,40");
+    expect(card("Saldo")).toContain("R$ 9.013,60");
+    expect(card("Receitas")).toContain("+ 9.800,00");
+  });
+
+  it("keeps the amounts out of the header, which explains what the list covers", () => {
+    renderPage();
+    const header = screen.getByRole("heading", { level: 1, name: "Transações" }).closest("header");
+    expect(header).toHaveTextContent("Compras feitas no mês.");
+    expect(header?.textContent).not.toMatch(/R\$/);
+    expect(screen.getAllByText(/Compras feitas no mês\./)).toHaveLength(1);
   });
 
   it("sorts by amount from the column header", () => {

@@ -4,38 +4,28 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMoney } from "@/components/dashboard/useMoney";
 import { MonthNav } from "@/components/monthly-view/MonthNav";
-import { MONTHS_LONG } from "@/lib/months";
+import { cn } from "@/lib/utils";
 import { countLabel } from "./LedgerList";
 
 type Totals = { income: number; expenses: number; balance: number };
 
-/** Page title; on desktop also the month's numbers and the entry actions. */
+/** Page title with what the list covers; on desktop also the entry actions. */
 export function TransactionsHeader({
-  year,
-  month,
-  count,
-  totals,
   onNew,
   onNewRecurring,
   onToggleSearch,
 }: {
-  year: number;
-  month: number;
-  count: number;
-  totals: Totals;
   onNew: () => void;
   onNewRecurring: () => void;
   onToggleSearch: () => void;
 }) {
-  const { signed } = useMoney();
   return (
     <header className="flex flex-wrap items-center gap-2.5 lg:gap-4">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <h1 className="text-[22px] font-semibold tracking-tight lg:text-2xl">Transações</h1>
-        <span className="hidden text-[13px] text-muted-foreground tabular-nums lg:block">
-          {MONTHS_LONG[month - 1]} {year} · {countLabel(count, count)} ·{" "}
-          {signed(totals.expenses, "expense")} · {signed(totals.income, "income")}
-        </span>
+        <p className="text-xs text-muted-foreground">
+          Compras feitas no mês. Para o que vence em cada fatura, veja Faturas.
+        </p>
       </div>
       <button
         type="button"
@@ -71,25 +61,18 @@ export function TransactionsHeader({
   );
 }
 
-/** Phones: big month switcher with the entry count, then income, expenses and balance. */
-export function MobileMonthSummary({
+/** Phones: big month switcher with the entry count. */
+export function MobileMonthNav({
   year,
   month,
   count,
-  totals,
 }: {
   year: number;
   month: number;
   count: number;
-  totals: Totals;
 }) {
-  const { signed } = useMoney();
-  // Three amounts share a phone's width: the column labels already say it is money.
-  const bare = (text: string) => text.replace(/R\$\s/, "");
-  const cell = "flex min-w-0 flex-1 flex-col gap-0.5";
-  const value = "truncate text-[15px] font-semibold tabular-nums";
   return (
-    <div className="flex flex-col gap-3.5 lg:hidden">
+    <div className="lg:hidden">
       <MonthNav
         year={year}
         month={month}
@@ -97,23 +80,51 @@ export function MobileMonthSummary({
         subtitle={countLabel(count, count)}
         labelClassName="flex-1 select-none text-center text-[17px] font-semibold leading-tight"
       />
-      <section
-        aria-label="Resumo do mês"
-        className="flex rounded-2xl border border-border bg-card px-4 py-3.5"
-      >
-        <div className={cell}>
-          <span className="text-xs text-muted-foreground">Receitas</span>
-          <span className={`${value} text-income`}>{bare(signed(totals.income, "income"))}</span>
-        </div>
-        <div className={`${cell} border-l border-border pl-3`}>
-          <span className="text-xs text-muted-foreground">Despesas</span>
-          <span className={value}>{bare(signed(totals.expenses, "expense"))}</span>
-        </div>
-        <div className={`${cell} border-l border-border pl-3`}>
-          <span className="text-xs text-muted-foreground">Saldo</span>
-          <span className={value}>{bare(signed(totals.balance, "balance"))}</span>
-        </div>
-      </section>
     </div>
+  );
+}
+
+const CARDS = [
+  { label: "Receitas", key: "income", kind: "income", className: "text-income" },
+  { label: "Despesas", key: "expenses", kind: "expense", className: "" },
+  { label: "Saldo", key: "balance", kind: "balance", className: "" },
+] as const;
+
+/**
+ * The month's income, expenses and balance. Desktop: three cards under the header. Phones: one
+ * compact card with three columns, without "R$" so the amounts fit (the labels say it is money).
+ */
+export function MonthSummary({ totals }: { totals: Totals }) {
+  const { signed } = useMoney();
+  return (
+    <section
+      aria-label="Resumo do mês"
+      className="flex rounded-2xl border border-border bg-card px-4 py-3.5 lg:grid lg:grid-cols-3 lg:gap-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0"
+    >
+      {CARDS.map((card, i) => {
+        const text = signed(totals[card.key], card.kind);
+        return (
+          <div
+            key={card.key}
+            data-summary-card
+            className={cn(
+              "flex min-w-0 flex-1 flex-col gap-0.5 lg:gap-1 lg:rounded-xl lg:border lg:border-border lg:bg-card lg:px-5 lg:py-4",
+              i > 0 && "border-l border-border pl-3 lg:pl-5",
+            )}
+          >
+            <span className="text-xs text-muted-foreground lg:text-[13px]">{card.label}</span>
+            <span
+              className={cn(
+                "truncate text-[15px] font-semibold tabular-nums tracking-tight lg:text-[22px]",
+                card.className,
+              )}
+            >
+              <span className="lg:hidden">{text.replace(/R\$\s/, "")}</span>
+              <span className="hidden lg:inline">{text}</span>
+            </span>
+          </div>
+        );
+      })}
+    </section>
   );
 }

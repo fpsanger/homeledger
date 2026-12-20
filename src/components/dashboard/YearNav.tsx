@@ -15,6 +15,8 @@ export function YearNav({ year }: Props) {
   function navigate(newYear: number) {
     const params = new URLSearchParams(window.location.search);
     params.set("annualYear", String(newYear));
+    // The month section follows the year, so "Gastos mensais" never shows another year.
+    params.set("monthYear", String(newYear));
     startTransition(() => {
       router.push(`/dashboard?${params.toString()}`, { scroll: false });
     });
@@ -29,18 +31,20 @@ export function YearNav({ year }: Props) {
         type="button"
         onClick={() => navigate(year - 1)}
         disabled={isPending}
-        className="p-3.5 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none sm:h-8 sm:w-8 sm:rounded-lg"
         aria-label="Ano anterior"
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
-      <span className="text-xs text-muted-foreground select-none">Ano</span>
-      <span className="font-semibold text-sm w-12 text-center select-none">{year}</span>
+      <span className="sr-only">Ano</span>
+      <span className="w-14 select-none text-center text-base font-semibold tabular-nums">
+        {year}
+      </span>
       <button
         type="button"
         onClick={() => navigate(year + 1)}
         disabled={isPending}
-        className="p-3.5 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none sm:h-8 sm:w-8 sm:rounded-lg"
         aria-label="Próximo ano"
       >
         <ChevronRight className="w-4 h-4" />

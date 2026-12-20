@@ -11,7 +11,7 @@ colors:
   foreground: "#151d28"
   foreground-dark: "#f5f5f5"
   secondary: "#edeff3"
-  muted-foreground: "#627084"
+  muted-foreground: "#566273"
   accent: "#cdf4e6"
   accent-foreground: "#084932"
   accent-dark: "#1c4033"
@@ -19,7 +19,18 @@ colors:
   ring: "#147b55"
   destructive: "#ef4444"
   income: "#147b55"
-  expense: "#ef4343"
+  expense: "#151d28"
+  surface-2: "#ecf1ee"
+  warning: "#7a4f00"
+  warning-bg: "#fbf0d9"
+  chart-muted: "#c9ddd3"
+  person-1: "#0b6544"
+  person-2: "#319b74"
+  person-3: "#67c1a3"
+  person-4: "#a2cdc4"
+  chart-expense: "#dc2828"
+  chart-investment: "#245edb"
+  chart-unassigned: "#c0c6ce"
 typography:
   display:
     fontFamily: "Geist Sans, system-ui, sans-serif"
@@ -110,11 +121,17 @@ A single-hue committed palette: one emerald green does double duty as brand prim
 
 ### Semantic
 - **Income Green** (#147b55): positive amounts (`.amount-positive`).
-- **Expense Red** (#ef4343): negative amounts (`.amount-negative`), also destructive actions (#ef4444).
+- **Expense Ink** (ink, #151d28 / #f5f5f5 dark): expense amounts (`.amount-negative`, `text-expense`) read in the text color and always carry a "−" sign; income keeps Income Green with "+". Red (#ef4444, `destructive`) is reserved for errors and destructive actions.
+- **Pending Amber** (#7a4f00 on #fbf0d9 light / #f0c46a on #2b2312 dark): needs-attention states only (A revisar count and banner, open bills). Never decorative.
+- **Surface 2** (#ecf1ee light / #0b0f13 dark): second neutral layer for the sidebar, segmented controls and inset strips.
+- **Chart Muted** (#c9ddd3 / #2a463b): quiet fill for secondary chart elements (currently unused by the dashboard charts).
+- **Person 1–4** (#0b6544 #319b74 #67c1a3 #a2cdc4 light / #2eb885 #70cdae #2d765b #b6d8d1 dark): income shades per person in the household ("Casa") charts.
+- **Chart Expense / Chart Investment** (#dc2828 / #245edb light; #e25050 / #5f8df2 dark): expense and investment bars in charts. Per person, `person-expense-1…4` and `person-invest-1…4` are the matching red and blue ramps; a person's index is the same step in every ramp.
+- **Chart Unassigned** (#c0c6ce / #4c5561): neutral "Sem pessoa" segment in per-person stacks.
 - **Mint Accent** (#cdf4e6 light / #1c4033 dark): selected/active chip and highlight backgrounds, paired with a deep-green foreground (#084932) for contrast.
 
 ### Named Rules
-**The One Hue Rule.** Emerald is the only saturated color in the system. It marks primary action, focus, and income — nothing else earns saturated color. Red is reserved strictly for expenses and destructive/error states.
+**The One Hue Rule.** Emerald is the only saturated color in the system. It marks primary action, focus, and income — nothing else earns saturated color. Red is reserved strictly for errors and destructive actions (expenses read in ink with a "−"). Amber is the one exception to the rule, limited to pending/needs-attention states. **Charts are the other exception:** in dashboard charts each metric keeps its own hue so bars read at a glance: income emerald, expenses red (`chart-expense`), investments blue (`chart-investment`). Outside charts, amounts keep the rule above.
 
 ## 3. Typography
 
@@ -171,7 +188,7 @@ Flat by default, soft on interaction. Cards sit nearly flush with the background
 - Row hover uses a fast (0.1s) `bg-muted/50` fill, no shadow — built for scanning transaction lists quickly, not for card-like emphasis.
 
 ### Navigation
-- Top nav (`TopNav`), sticky, uses primary green for active-state text/icon, sans body font throughout.
+- `AppShell`: sidebar (`Sidebar`, lg and up) with grouped sections, the "Casa / person" `PersonSwitcher`, ⌘K search (`CommandPalette`), privacy and theme toggles; active item uses the mint accent fill. The brand mark (`BrandMark`) is the app icon itself, `public/icons/icon.svg`; every icon file is generated from it by `scripts/icons/generate-icons.mjs`. Below lg: `MobileTopBar` (brand, person switcher, privacy) and `MobileTabBar` (Início, Transações, "+", A revisar, Mais → `MoreSheet`). Sections are defined once in `src/components/layout/navigation.ts`.
 
 ## 6. Do's and Don'ts
 

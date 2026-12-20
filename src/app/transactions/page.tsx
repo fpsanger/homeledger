@@ -53,6 +53,8 @@ async function getMonthlyView(year: number, month: number, personId?: string) {
 type SearchParams = {
   year?: string;
   month?: string;
+  /** "1" opens the new-transaction form (the mobile "+" tab and ⌘K link here). */
+  new?: string;
 };
 
 export default async function TransactionsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -88,6 +90,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         creditCards={creditCards}
         transactions={transactions}
         installments={installments}
+        openNewTransaction={searchParams.new === "1"}
       />
     </div>
   );

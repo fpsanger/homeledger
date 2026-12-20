@@ -179,20 +179,20 @@ export function TransactionTable({
           <SummaryCard
             icon={TrendingDown}
             label="Despesas"
-            value={`-${fmtCurrency(totalExpenses)}`}
-            colorClass="text-red-600"
+            value={`\u2212 ${fmtCurrency(totalExpenses)}`}
+            colorClass="text-expense"
           />
           <SummaryCard
             icon={TrendingUp}
             label="Receitas"
-            value={totalIncome > 0 ? `+${fmtCurrency(totalIncome)}` : fmtCurrency(0)}
-            colorClass="text-green-600"
+            value={totalIncome > 0 ? `+ ${fmtCurrency(totalIncome)}` : fmtCurrency(0)}
+            colorClass="text-income"
           />
           <SummaryCard
             icon={Wallet}
             label="Saldo"
-            value={`${balance >= 0 ? "+" : "-"}${fmtCurrency(Math.abs(balance))}`}
-            colorClass={balance >= 0 ? "text-green-700" : "text-red-700"}
+            value={`${balance < 0 ? "\u2212 " : ""}${fmtCurrency(Math.abs(balance))}`}
+            colorClass="text-foreground"
           />
           <SummaryCard
             icon={Hash}

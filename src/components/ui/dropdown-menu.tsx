@@ -14,9 +14,11 @@ type DropdownMenuProps = {
   trigger: React.ReactNode;
   items: DropdownItem[];
   align?: "left" | "right";
+  /** Classes for the wrapper around the trigger (e.g. `w-full` for a whole-row trigger). */
+  className?: string;
 };
 
-export function DropdownMenu({ trigger, items, align = "right" }: DropdownMenuProps) {
+export function DropdownMenu({ trigger, items, align = "right", className }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState({ top: 0, left: 0 });
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -56,7 +58,7 @@ export function DropdownMenu({ trigger, items, align = "right" }: DropdownMenuPr
           : { left: coords.left }),
         zIndex: 9999,
       }}
-      className="min-w-[140px] rounded-md border bg-background shadow-md py-1"
+      className="min-w-[140px] max-h-72 overflow-y-auto rounded-md border bg-background shadow-md py-1"
     >
       {items.map((item) => (
         <button
@@ -87,7 +89,7 @@ export function DropdownMenu({ trigger, items, align = "right" }: DropdownMenuPr
     : trigger;
 
   return (
-    <div ref={triggerRef} className="inline-block">
+    <div ref={triggerRef} className={cn("inline-block", className)}>
       {clickableTrigger}
       {typeof document !== "undefined" && menu ? createPortal(menu, document.body) : null}
     </div>

@@ -186,6 +186,12 @@ Flat by default, soft on interaction. Cards sit nearly flush with the background
 
 ### Tables (signature component)
 - Row hover uses a fast (0.1s) `bg-muted/50` fill, no shadow — built for scanning transaction lists quickly, not for card-like emphasis.
+- **Transações list** (`src/components/transactions/ledger/`): transactions and card installments are one list (`ledgerRows.ts` normalizes both). Desktop (lg and up) is one card with a sort caption ("Ordenado por data · mais recentes primeiro"), columns Data · Descrição (second line for "parcela 3 de 10 · total …" or "recorrente") · Categoria pill · Pessoa · Pagamento · Valor · ⋯; Data and Valor headers sort, with `aria-sort`; clicking a row runs its first action (edit). Phones: "Ordenar por" chips and a card of 60px rows (initials tile, description, "Categoria · Pessoa · dia" meta, amount); tapping a row opens its action menu.
+- **Filters** are chips: dashed "+ Categoria" while unset, a mint chip with ✕ once set (`FilterChip`). The person chip only appears in the "Casa" view.
+
+### Sheets and segmented controls
+- `Sheet` (`ui/sheet.tsx`) is the container for entry and edit forms: a 460px panel from the right on desktop, full screen on phones, title and ✕ on top, scrolling body. `SheetFooter` pins the actions to the bottom: Cancelar on the left (desktop only; the ✕ covers phones), the main action on the right and full width on phones.
+- `SegmentedControl` (`ui/segmented-control.tsx`): options in a `surface-2` inset strip; the selected one is a card-colored pill with semibold text. Used for the transaction type (Despesa · Receita · Cartão · Investimento).
 
 ### Navigation
 - `AppShell`: sidebar (`Sidebar`, lg and up) with grouped sections, the "Casa / person" `PersonSwitcher`, ⌘K search (`CommandPalette`), privacy and theme toggles; active item uses the mint accent fill. The brand mark (`BrandMark`) is the app icon itself, `public/icons/icon.svg`; every icon file is generated from it by `scripts/icons/generate-icons.mjs`. Below lg: `MobileTopBar` (brand, person switcher, privacy) and `MobileTabBar` (Início, Transações, "+", A revisar, Mais → `MoreSheet`). Sections are defined once in `src/components/layout/navigation.ts`.

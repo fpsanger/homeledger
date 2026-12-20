@@ -1,0 +1,157 @@
+/**
+ * @jest-environment jsdom
+ */
+
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { PrivacyProvider } from "@/components/layout/PrivacyProvider";
+import { TransactionPageClient } from "@/components/transactions/TransactionPageClient";
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: jest.fn(), refresh: jest.fn() }),
+}));
+jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock("@/components/ui/category-combobox", () => ({ CategoryCombobox: () => null }));
+jest.mock("@/components/ui/date-picker", () => ({ DatePicker: () => null }));
+jest.mock("@/components/ui/currency-input", () => ({ CurrencyInput: () => null }));
+
+const people = [
+  { id: "p1", name: "Ana" },
+  { id: "p2", name: "Felipe" },
+];
+const categories = [{ id: "food", name: "Mercado", parentId: null }];
+const creditCards = [
+  {
+    id: "nu",
+    name: "Nubank",
+    closureType: "FIXED" as const,
+    fixedClosureDay: 5,
+    fixedClosurePreviousMonth: false,
+    closureNextMonth: false,
+  },
+];
+
+function renderPage() {
+  render(
+    <PrivacyProvider>
+      <TransactionPageClient
+        year={2026}
+        month={12}
+        people={people}
+        categories={categories}
+        creditCards={creditCards}
+        transactions={[
+          {
+            id: "t1",
+            personId: "p1",
+            type: "EXPENSE",
+            amount: 287.4,
+            date: "2026-12-19T00:00:00.000Z",
+            description: "Pão de Açúcar",
+            paymentMethod: "PIX",
+            categoryId: "food",
+          },
+          {
+            id: "t2",
+            personId: "p2",
+            type: "INCOME",
+            amount: 9800,
+            date: "2026-12-18T00:00:00.000Z",
+            description: "Salário",
+            paymentMethod: "BANK_TRANSFER",
+          },
+        ]}
+        installments={[
+          {
+            id: "i1",
+            installmentNumber: 3,
+            amount: 499,
+            dueYear: 2026,
+            dueMonth: 12,
+            isPaid: false,
+            personId: "p2",
+            purchaseDescription: "Geladeira",
+            purchaseDate: "2026-10-18T00:00:00.000Z",
+            numberOfInstallments: 10,
+            creditCardId: "nu",
+            purchaseTotalAmount: 4990,
+          },
+        ]}
+      />
+    </PrivacyProvider>,
+  );
+}
+
+const table = () => screen.getByRole("table");
+const bodyRows = () => within(table()).getAllByRole("row").slice(1);
+
+describe("TransactionPageClient", () => {
+  beforeEach(() => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ pending: [] }) });
+  });
+
+  it("lists transactions and card installments together, newest first", () => {
+    renderPage();
+    expect(bodyRows().map((r) => within(r).getAllByRole("cell")[1].textContent)).toEqual([
+      "Pão de Açúcar",
+      "Salário",
+      expect.stringContaining("Geladeira"),
+    ]);
+    expect(within(table()).getByText(/parcela 3 de 10 · total R\$\s4\.990,00/)).toBeInTheDocument();
+    expect(within(table()).getByText("Nubank")).toBeInTheDocument();
+  });
+
+  it("shows the month's numbers in the header", () => {
+    renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Transações" })).toBeInTheDocument();
+    const summary = screen.getByRole("region", { name: "Resumo do mês" });
+    expect(summary.textContent?.replace(/\s/g, " ")).toContain("+ 9.800,00");
+    expect(summary.textContent?.replace(/\s/g, " ")).toContain("− 786,40");
+  });
+
+  it("sorts by amount from the column header", () => {
+    renderPage();
+    const amountHeader = within(table()).getByRole("columnheader", { name: /Valor/ });
+    expect(amountHeader).toHaveAttribute("aria-sort", "none");
+    fireEvent.click(within(amountHeader).getByRole("button"));
+    expect(amountHeader).toHaveAttribute("aria-sort", "descending");
+    expect(within(bodyRows()[0]).getAllByRole("cell")[1]).toHaveTextContent("Salário");
+    expect(screen.getByText("Ordenado por valor · maior valor primeiro")).toBeInTheDocument();
+  });
+
+  it("filters with a chip and clears it with its ✕", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "+ Pagamento" }));
+    fireEvent.click(screen.getByRole("button", { name: "Nubank" }));
+    expect(bodyRows()).toHaveLength(1);
+    expect(screen.getByText("1 de 3 lançamentos")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remover filtro Pagamento: Nubank" }));
+    expect(bodyRows()).toHaveLength(3);
+  });
+
+  it("says when filters hide everything and offers to clear them", () => {
+    renderPage();
+    fireEvent.change(screen.getAllByRole("searchbox", { name: "Buscar" })[0], {
+      target: { value: "nada disso" },
+    });
+    expect(screen.getByText("Nenhum lançamento com esses filtros.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    expect(bodyRows()).toHaveLength(3);
+  });
+
+  it("opens the new-transaction and recurring sheets from the header", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "+ Nova transação" }));
+    expect(screen.getByRole("dialog", { name: "Nova transação" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Mais tipos de lançamento" }));
+    fireEvent.click(screen.getByRole("button", { name: "Recorrente" }));
+    expect(screen.getByRole("dialog", { name: "Nova transação recorrente" })).toBeInTheDocument();
+  });
+
+  it("opens the edit sheet when a row is clicked", () => {
+    renderPage();
+    fireEvent.click(bodyRows()[0]);
+    expect(screen.getByRole("dialog", { name: "Editar transação" })).toBeInTheDocument();
+  });
+});

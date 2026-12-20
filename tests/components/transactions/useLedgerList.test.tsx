@@ -11,6 +11,7 @@ function row(id: string, dateIso: string, amount: number, type: LedgerRow["type"
     kind: "transaction",
     key: `transaction:${id}`,
     type,
+    origin: "single",
     dateIso,
     description: id,
     detail: null,

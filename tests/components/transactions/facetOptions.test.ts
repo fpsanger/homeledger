@@ -54,6 +54,19 @@ describe("buildFacetOptions", () => {
     ]);
   });
 
+  it("offers the origins present, with counts", () => {
+    const mixed = toLedgerRows({
+      transactions: [tx({ id: "a" }), tx({ id: "b", isRecurring: true }), tx({ id: "c" })],
+      installments: [],
+      categories: [],
+      creditCards: [],
+    });
+    expect(buildFacetOptions(mixed, people, "").origins).toEqual([
+      { value: "single", label: "Comum", count: 2 },
+      { value: "recurring", label: "Recorrente", count: 1 },
+    ]);
+  });
+
   it("drops the person facet when the page already shows one person", () => {
     expect(buildFacetOptions(rows, people, "p1").people).toEqual([]);
   });

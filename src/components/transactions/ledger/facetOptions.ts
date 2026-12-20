@@ -7,6 +7,12 @@ const TYPE_LABELS: Record<string, string> = {
   INVESTMENT: "Investimentos",
 };
 
+const ORIGIN_LABELS: Record<string, string> = {
+  single: "Comum",
+  recurring: "Recorrente",
+  card: "Cartão",
+};
+
 type Person = { id: string; name: string };
 
 function withCounts(
@@ -30,6 +36,7 @@ export function buildFacetOptions(rows: LedgerRow[], people: Person[], currentPe
   const personNames = new Map(people.map((p) => [p.id, p.name]));
   return {
     types: withCounts(facetCounts(rows, "type"), (v) => TYPE_LABELS[v]),
+    origins: withCounts(facetCounts(rows, "origin"), (v) => ORIGIN_LABELS[v]),
     categories: withCounts(facetCounts(rows, "categoryParentId"), (v) => {
       return categoryLabels.get(v) ?? undefined;
     }),

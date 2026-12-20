@@ -157,6 +157,37 @@ describe("TransactionPageClient", () => {
     expect(bodyRows()).toHaveLength(3);
   });
 
+  it("marks each row as one-off, recurring or card", () => {
+    renderPage();
+    const origin = (name: string) =>
+      within(table())
+        .getByText(name)
+        .closest("tr")
+        ?.querySelector("[data-origin]")
+        ?.getAttribute("data-origin");
+    expect(origin("Geladeira")).toBe("card");
+    expect(origin("Pão de Açúcar")).toBe("single");
+  });
+
+  it("filters by entry kind", async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /Lançamento/ }));
+    const list = await screen.findByRole("listbox");
+    fireEvent.click(within(list).getByRole("option", { name: /Cartão/ }));
+    expect(bodyRows()).toHaveLength(1);
+    expect(within(table()).getByText("Geladeira")).toBeInTheDocument();
+  });
+
+  it("filters card entries from the phone chips", () => {
+    renderPage();
+    const card = screen.getByRole("button", { name: "Cartão", pressed: false });
+    fireEvent.click(card);
+    expect(card).toHaveAttribute("aria-pressed", "true");
+    expect(bodyRows()).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Todas" }));
+    expect(bodyRows()).toHaveLength(3);
+  });
+
   it("shows how many rows each filter value has", async () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /Tipo/ }));

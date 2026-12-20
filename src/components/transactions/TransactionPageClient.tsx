@@ -217,8 +217,8 @@ function ListFilters({
           />
         )}
         <MobileTypeChips
-          types={list.filters.types}
-          onChange={(t) => list.setFilter("types", t)}
+          filters={list.filters}
+          setFilter={list.setFilter}
           pendingCount={pendingCount}
         />
       </div>

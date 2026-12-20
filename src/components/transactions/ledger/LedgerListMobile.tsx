@@ -4,16 +4,8 @@ import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { type LedgerRow, type LedgerSortKey, shortDate } from "../ledgerRows";
 import { LedgerAmount } from "./LedgerAmount";
+import { LedgerKindIcon } from "./LedgerKindIcon";
 import type { LedgerListViewProps } from "./types";
-
-function initials(text: string): string {
-  return (
-    text
-      .replace(/[^0-9A-Za-zÀ-ÿ]/g, "")
-      .slice(0, 2)
-      .toUpperCase() || "—"
-  );
-}
 
 function metaLine(row: LedgerRow, personName: (id: string | null) => string): string {
   const parts: string[] = [];
@@ -21,6 +13,7 @@ function metaLine(row: LedgerRow, personName: (id: string | null) => string): st
     const of = row.detail.of ? `/${row.detail.of}` : "";
     parts.push(`Parcela ${row.detail.number}${of}`, row.payment);
   } else {
+    if (row.origin === "recurring") parts.push("Recorrente");
     parts.push(row.categoryLabel ?? (row.type === "INCOME" ? "Receita" : "Sem categoria"));
     parts.push(personName(row.personId));
   }
@@ -82,12 +75,7 @@ export function LedgerListMobile(props: LedgerListViewProps) {
                   aria-label={`${row.description}: ações`}
                   className="flex min-h-[60px] w-full items-center gap-3 px-3.5 py-2 text-left transition-colors active:bg-muted disabled:opacity-50"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-surface-2 text-[13px] font-semibold text-muted-foreground"
-                  >
-                    {initials(row.description)}
-                  </span>
+                  <LedgerKindIcon row={row} className="h-9 w-9 rounded-[10px]" />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-sm font-medium">{row.description}</span>
                     <span className="truncate text-xs text-muted-foreground">

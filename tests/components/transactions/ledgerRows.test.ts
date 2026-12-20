@@ -98,6 +98,18 @@ describe("toLedgerRows", () => {
     expect(row.categoryLabel).toBeNull();
   });
 
+  it("tells card, recurring and one-off entries apart", () => {
+    const origins = rows(
+      [
+        tx({ id: "a" }),
+        tx({ id: "b", isRecurring: true }),
+        tx({ id: "c", paymentMethod: "CREDIT_CARD" }),
+      ],
+      [inst()],
+    ).map((r) => r.origin);
+    expect(origins).toEqual(["single", "recurring", "card", "card"]);
+  });
+
   it("uses the absolute amount", () => {
     const [row] = rows([tx({ amount: -50 })]);
     expect(row.amount).toBe(50);
@@ -144,6 +156,13 @@ describe("filterLedgerRows", () => {
   it("combines different filters with AND", () => {
     expect(ids({ types: ["EXPENSE"], payments: ["PIX"] })).toEqual(["transaction:a"]);
     expect(ids({ types: ["INCOME"], payments: ["Nubank"] })).toEqual([]);
+  });
+
+  it("filters by origin, with any of several origins", () => {
+    expect(ids({ origins: ["card"] })).toEqual(["installment:i1"]);
+    expect(ids({ origins: ["card", "single"] })).toHaveLength(4);
+    expect(ids({ origins: ["single"], types: ["INCOME"] })).toEqual(["transaction:b"]);
+    expect(ids({ origins: ["recurring"] })).toEqual([]);
   });
 
   it("searches description and category, ignoring case and accents", () => {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PENDING_HREF } from "@/components/layout/PendingCountBadge";
 import { FacetedFilter, type FacetOption } from "@/components/ui/faceted-filter";
 import { cn } from "@/lib/utils";
-import type { LedgerFilters, LedgerType } from "../ledgerRows";
+import type { LedgerFilters, LedgerOrigin, LedgerType } from "../ledgerRows";
 
 type SetFilter = <K extends keyof LedgerFilters>(key: K, value: LedgerFilters[K]) => void;
 
@@ -54,6 +54,7 @@ export function TransactionFiltersBar({
   setFilter: SetFilter;
   facets: {
     types: FacetOption[];
+    origins: FacetOption[];
     categories: FacetOption[];
     /** Empty when the page already shows one person (the person switcher). */
     people: FacetOption[];
@@ -73,6 +74,12 @@ export function TransactionFiltersBar({
         options={facets.types}
         selected={filters.types}
         onChange={(v) => setFilter("types", v as LedgerType[])}
+      />
+      <FacetedFilter
+        title="Lançamento"
+        options={facets.origins}
+        selected={filters.origins}
+        onChange={(v) => setFilter("origins", v as LedgerOrigin[])}
       />
       <FacetedFilter
         title="Categoria"
@@ -98,53 +105,93 @@ export function TransactionFiltersBar({
   );
 }
 
-const MOBILE_TYPES: { value: LedgerType[]; label: string }[] = [
-  { value: [], label: "Todas" },
-  { value: ["EXPENSE"], label: "Despesas" },
-  { value: ["INCOME"], label: "Receitas" },
+const MOBILE_TYPES: { value: LedgerType; label: string }[] = [
+  { value: "EXPENSE", label: "Despesas" },
+  { value: "INCOME", label: "Receitas" },
 ];
 
-function sameTypes(a: LedgerType[], b: LedgerType[]): boolean {
-  return a.length === b.length && a.every((t) => b.includes(t));
+const MOBILE_ORIGINS: { value: LedgerOrigin; label: string }[] = [
+  { value: "recurring", label: "Recorrentes" },
+  { value: "card", label: "Cartão" },
+];
+
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        chipClass,
+        active
+          ? "border-primary bg-accent font-semibold text-accent-foreground"
+          : "border-border bg-card",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function only<T>(selected: T[], value: T): boolean {
+  return selected.length === 1 && selected[0] === value;
 }
 
 const chipClass =
   "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-3 text-sm transition-colors";
 
 /**
- * Phone filter strip: quick type chips (one at a time), plus a shortcut to purchases waiting for
- * review. A mix picked on desktop shows no chip as active.
+ * Phone filter strip: quick chips for type and for entry kind (one of each at a time; tapping an
+ * active chip clears it), plus a shortcut to purchases waiting for review. A mix picked on
+ * desktop shows no chip of that group as active.
  */
 export function MobileTypeChips({
-  types,
-  onChange,
+  filters,
+  setFilter,
   pendingCount,
 }: {
-  types: LedgerType[];
-  onChange: (types: LedgerType[]) => void;
+  filters: Pick<LedgerFilters, "types" | "origins">;
+  setFilter: SetFilter;
   pendingCount: number;
 }) {
+  const { types, origins } = filters;
   return (
     <div className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px] [scrollbar-width:none]">
-      {MOBILE_TYPES.map((t) => {
-        const active = sameTypes(t.value, types);
-        return (
-          <button
-            key={t.label}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(t.value)}
-            className={cn(
-              chipClass,
-              active
-                ? "border-primary bg-accent font-semibold text-accent-foreground"
-                : "border-border bg-card",
-            )}
-          >
-            {t.label}
-          </button>
-        );
-      })}
+      <Chip
+        active={types.length === 0 && origins.length === 0}
+        onClick={() => {
+          setFilter("types", []);
+          setFilter("origins", []);
+        }}
+      >
+        Todas
+      </Chip>
+      {MOBILE_TYPES.map((t) => (
+        <Chip
+          key={t.value}
+          active={only(types, t.value)}
+          onClick={() => setFilter("types", only(types, t.value) ? [] : [t.value])}
+        >
+          {t.label}
+        </Chip>
+      ))}
+      {MOBILE_ORIGINS.map((o) => (
+        <Chip
+          key={o.value}
+          active={only(origins, o.value)}
+          onClick={() => setFilter("origins", only(origins, o.value) ? [] : [o.value])}
+        >
+          {o.label}
+        </Chip>
+      ))}
       {pendingCount > 0 && (
         <Link href={PENDING_HREF} className={cn(chipClass, "gap-1.5 border-border bg-card")}>
           A revisar

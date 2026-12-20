@@ -13,6 +13,7 @@ import {
   shortDate,
 } from "../ledgerRows";
 import { LedgerAmount } from "./LedgerAmount";
+import { LedgerKindIcon } from "./LedgerKindIcon";
 import type { LedgerListViewProps } from "./types";
 
 function SortHeader({
@@ -87,9 +88,12 @@ function DesktopRow({
         {shortDate(row.dateIso)}
       </td>
       <td className={cn(cell, "min-w-0")}>
-        <span className="flex flex-col gap-0.5">
-          <span className="font-medium">{row.description}</span>
-          {detail && <span className="text-xs text-muted-foreground tabular-nums">{detail}</span>}
+        <span className="flex items-center gap-3">
+          <LedgerKindIcon row={row} />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="font-medium">{row.description}</span>
+            {detail && <span className="text-xs text-muted-foreground tabular-nums">{detail}</span>}
+          </span>
         </span>
       </td>
       <td className={cell}>

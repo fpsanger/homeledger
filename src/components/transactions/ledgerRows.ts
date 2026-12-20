@@ -16,9 +16,13 @@ export type LedgerDetail =
   | { kind: "installment"; number: number; of: number | null; total: number | null }
   | null;
 
+/** How the entry came about: a card purchase, a recurring transaction, or a one-off. */
+export type LedgerOrigin = "card" | "recurring" | "single";
+
 type LedgerRowBase = {
   key: string;
   type: Transaction["type"];
+  origin: LedgerOrigin;
   /** YYYY-MM-DD; for an installment, the purchase date. Null when unknown. */
   dateIso: string | null;
   description: string;
@@ -49,6 +53,7 @@ export type LedgerFilters = {
   personIds: string[];
   /** Payment labels, as shown in the list. */
   payments: string[];
+  origins: LedgerOrigin[];
 };
 
 export type LedgerListFilter = Exclude<keyof LedgerFilters, "search">;
@@ -59,6 +64,7 @@ export const EMPTY_LEDGER_FILTERS: LedgerFilters = {
   categoryIds: [],
   personIds: [],
   payments: [],
+  origins: [],
 };
 
 type Card = { id: string; name: string };
@@ -85,12 +91,18 @@ function categoryFields(categories: Category[], id: string | null | undefined) {
   };
 }
 
+function transactionOrigin(t: Transaction): LedgerOrigin {
+  if (t.isRecurring) return "recurring";
+  return t.paymentMethod === "CREDIT_CARD" ? "card" : "single";
+}
+
 function fromTransaction(t: Transaction, categories: Category[]): LedgerRow {
   return {
     kind: "transaction",
     source: t,
     key: `transaction:${t.id}`,
     type: t.type,
+    origin: transactionOrigin(t),
     dateIso: toIsoDay(t.date),
     description: t.description || "—",
     detail: t.isRecurring ? { kind: "recurring" } : null,
@@ -108,6 +120,7 @@ function fromInstallment(i: Installment, categories: Category[], cards: Card[]):
     source: i,
     key: `installment:${i.id}`,
     type: "EXPENSE",
+    origin: "card",
     dateIso: toIsoDay(i.purchaseDate),
     description: i.purchaseDescription || "Sem descrição",
     detail: {
@@ -164,6 +177,7 @@ function anyOf<T>(selected: T[], value: T | null): boolean {
 function matchesFilters(row: LedgerRow, filters: LedgerFilters): boolean {
   return (
     anyOf(filters.types, row.type) &&
+    anyOf(filters.origins, row.origin) &&
     anyOf(filters.personIds, row.personId) &&
     anyOf(filters.payments, row.payment) &&
     anyOf(filters.categoryIds, row.categoryParentId) &&
@@ -200,7 +214,7 @@ export function ledgerTotals(rows: LedgerRow[]) {
   return { income, expenses, balance: income - expenses };
 }
 
-type FacetKey = "type" | "categoryParentId" | "personId" | "payment";
+type FacetKey = "type" | "origin" | "categoryParentId" | "personId" | "payment";
 
 /** How many rows carry each value of a facet, in first-seen order (rows without one are skipped). */
 export function facetCounts(rows: LedgerRow[], key: FacetKey): Map<string, number> {

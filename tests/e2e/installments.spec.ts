@@ -14,18 +14,20 @@ async function expandAllCards(page: Page) {
  */
 async function rowsForDescription(page: Page, description: string, expected = 1) {
   const MONTHS_AHEAD = 4;
-  await expandAllCards(page);
-  let rows = page.getByRole("row").filter({ hasText: description });
+  const rows = page.getByRole("row").filter({ hasText: description });
   for (let month = 0; month <= MONTHS_AHEAD; month++) {
     try {
-      await expect(rows).toHaveCount(expected, { timeout: 3000 });
+      // The list may still be refetching: a card that just got its first purchase appears after
+      // the first expand, so keep expanding until the rows show up or the wait runs out.
+      await expect(async () => {
+        await expandAllCards(page);
+        await expect(rows).toHaveCount(expected, { timeout: 500 });
+      }).toPass({ timeout: 4000 });
       return rows;
     } catch {
       if (month === MONTHS_AHEAD) return rows;
       await page.getByRole("button", { name: "Próximo mês" }).click();
       await page.waitForLoadState("networkidle");
-      await expandAllCards(page);
-      rows = page.getByRole("row").filter({ hasText: description });
     }
   }
   return rows;
@@ -277,7 +279,7 @@ test.describe("fatura cartão", () => {
     const row = await rowsForDescription(page, description);
     await expect(row).toBeVisible();
     await expect(row).toContainText("50,00");
-    await expect(row).toContainText("1/3");
+    await expect(row).toContainText("parcela 1 de 3");
 
     await row.getByRole("button", { name: "Ações" }).click();
     await page.getByRole("menuitem", { name: "Excluir compra" }).click();

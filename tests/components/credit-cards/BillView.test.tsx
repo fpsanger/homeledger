@@ -166,6 +166,44 @@ describe("BillView", () => {
       expect(within(table).getByText("Total da fatura")).toBeInTheDocument();
     });
 
+    it("filters the open card's rows by description and sorts them by amount", async () => {
+      mockFetchResponses([
+        {
+          ...BILL[0],
+          installments: [
+            { ...installment("i1", "Geladeira", 499), purchaseDate: "2026-10-18T00:00:00.000Z" },
+            { ...installment("i3", "Padaria", 30), purchaseDate: "2026-11-20T00:00:00.000Z" },
+          ],
+          total: 529,
+        },
+      ]);
+      render(<BillView />);
+      const table = await screen.findByRole("table", { name: "Lançamentos de Itaú Azul" });
+      const descriptions = () =>
+        within(table)
+          .getAllByRole("row")
+          .slice(1, -1)
+          .map((r) => within(r).getByText(/Geladeira|Padaria/).textContent);
+
+      expect(descriptions()).toEqual(["Padaria", "Geladeira"]);
+
+      fireEvent.click(within(table).getByRole("button", { name: /Valor/ }));
+      expect(descriptions()).toEqual(["Geladeira", "Padaria"]);
+
+      fireEvent.change(screen.getByRole("searchbox", { name: "Buscar descrição" }), {
+        target: { value: "pada" },
+      });
+      expect(descriptions()).toEqual(["Padaria"]);
+
+      fireEvent.change(screen.getByRole("searchbox", { name: "Buscar descrição" }), {
+        target: { value: "xyz" },
+      });
+      expect(within(table).getByText("Nenhum lançamento encontrado")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Limpar" }));
+      expect(descriptions()).toEqual(["Geladeira", "Padaria"]);
+    });
+
     it("marks a card's bill as paid", async () => {
       render(<BillView />);
 

@@ -4,7 +4,7 @@ import { CreditCard } from "lucide-react";
 import { CreditCardRefundForm } from "@/components/credit-cards/CreditCardRefundForm";
 import { UnifiedTransactionForm } from "@/components/transactions/UnifiedTransactionForm";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { Dialog } from "@/components/ui/dialog";
+import { Sheet } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBillData } from "@/hooks/useBillData";
 import { formatAmountBR } from "@/lib/utils";
@@ -61,7 +61,7 @@ export function BillView({ initialPersonId = "" }: BillViewProps) {
   return (
     <div className="flex flex-col gap-5">
       {/* Add dialog */}
-      <Dialog open={showAdd} onClose={() => setShowAdd(false)} title="Nova transação">
+      <Sheet open={showAdd} onClose={() => setShowAdd(false)} title="Nova compra">
         <UnifiedTransactionForm
           people={people}
           categories={categories}
@@ -82,11 +82,12 @@ export function BillView({ initialPersonId = "" }: BillViewProps) {
             setShowAdd(false);
             load(year, month, initialPersonId);
           }}
+          onCancel={() => setShowAdd(false)}
         />
-      </Dialog>
+      </Sheet>
 
       {/* Add refund dialog */}
-      <Dialog open={showAddRefund} onClose={() => setShowAddRefund(false)} title="Novo estorno">
+      <Sheet open={showAddRefund} onClose={() => setShowAddRefund(false)} title="Novo estorno">
         <CreditCardRefundForm
           people={people}
           categories={categories}
@@ -96,11 +97,12 @@ export function BillView({ initialPersonId = "" }: BillViewProps) {
             setShowAddRefund(false);
             load(year, month, initialPersonId);
           }}
+          onCancel={() => setShowAddRefund(false)}
         />
-      </Dialog>
+      </Sheet>
 
       {/* Edit dialog */}
-      <Dialog
+      <Sheet
         open={!!editingPurchase}
         onClose={() => setEditingPurchaseId(null)}
         title="Editar compra"
@@ -127,9 +129,10 @@ export function BillView({ initialPersonId = "" }: BillViewProps) {
               setEditingPurchaseId(null);
               load(year, month, initialPersonId);
             }}
+            onCancel={() => setEditingPurchaseId(null)}
           />
         )}
-      </Dialog>
+      </Sheet>
 
       <BillHeader
         year={year}

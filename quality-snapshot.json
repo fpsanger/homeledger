@@ -1,9 +1,9 @@
 {
   "coverage": {
-    "statements": 67.92,
-    "branches": 58.39,
-    "functions": 63,
-    "lines": 68.34
+    "statements": 68.03,
+    "branches": 58.58,
+    "functions": 63.06,
+    "lines": 68.48
   },
   "violations": {
     "architecture": 0,
@@ -123,16 +123,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (88). Maximum allowed is 80.",
+        "message": "This function has too many lines (140). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/credit-cards/BillInstallmentTable.tsx",
           "start": {
-            "line": 128,
+            "line": 213,
             "column": 8
           },
           "end": {
-            "line": 312,
+            "line": 468,
             "column": 2
           }
         },
@@ -140,7 +140,7 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (142). Maximum allowed is 80.",
+        "message": "This function has too many lines (145). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/credit-cards/BillView.tsx",
@@ -149,7 +149,7 @@
             "column": 8
           },
           "end": {
-            "line": 211,
+            "line": 214,
             "column": 2
           }
         },

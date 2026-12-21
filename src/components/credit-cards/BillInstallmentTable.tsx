@@ -1,12 +1,15 @@
 "use client";
 
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Search } from "lucide-react";
+import { useState } from "react";
 import { useMoney } from "@/components/dashboard/useMoney";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import type { BillEntry, BillInstallmentItem } from "./BillView.types";
 import { billCsvFileName, buildBillCsv, downloadCsv } from "./billCsv";
+import { type BillSortDir, type BillSortKey, filterAndSortBillRows } from "./billRows";
 
 const MONTHS_SHORT = [
   "jan",
@@ -40,6 +43,8 @@ type Row = {
   detail: string | null;
   category: string | null;
   amount: string;
+  /** Signed amount for sorting: refunds are negative. */
+  value: number;
   isRefund: boolean;
   busy: boolean;
   actions: { label: string; onClick: () => void; variant?: "destructive" }[];
@@ -113,6 +118,86 @@ function BillRow({ row }: { row: Row }) {
   );
 }
 
+function SortHeader({
+  label,
+  column,
+  sortKey,
+  sortDir,
+  onSort,
+  className,
+}: {
+  label: string;
+  column: BillSortKey;
+  sortKey: BillSortKey;
+  sortDir: BillSortDir;
+  onSort: (key: BillSortKey) => void;
+  className?: string;
+}) {
+  const active = sortKey === column;
+  const arrow = active ? (sortDir === "desc" ? "↓" : "↑") : "";
+  return (
+    <th
+      scope="col"
+      aria-sort={active ? (sortDir === "desc" ? "descending" : "ascending") : "none"}
+      className={cn(CELL, "py-1 font-medium", className)}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(column)}
+        className={cn(
+          "inline-flex h-7 items-center gap-1 text-xs font-medium hover:text-foreground",
+          active && "text-foreground",
+        )}
+      >
+        {label} <span aria-hidden="true">{arrow}</span>
+      </button>
+    </th>
+  );
+}
+
+/** Phones have no column headers: sort with two chips. */
+function MobileSort({
+  sortKey,
+  sortDir,
+  onSort,
+}: {
+  sortKey: BillSortKey;
+  sortDir: BillSortDir;
+  onSort: (key: BillSortKey) => void;
+}) {
+  return (
+    <fieldset
+      aria-label="Ordenar por"
+      className="m-0 flex items-center gap-2 border-0 p-0 lg:hidden"
+    >
+      {(
+        [
+          ["date", "Data"],
+          ["amount", "Valor"],
+        ] as const
+      ).map(([column, label]) => {
+        const active = sortKey === column;
+        return (
+          <button
+            key={column}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onSort(column)}
+            className={cn(
+              "h-11 rounded-xl border px-4 text-sm transition-colors",
+              active
+                ? "border-primary bg-accent font-semibold text-accent-foreground"
+                : "border-border bg-card",
+            )}
+          >
+            {label} {active ? (sortDir === "desc" ? "↓" : "↑") : ""}
+          </button>
+        );
+      })}
+    </fieldset>
+  );
+}
+
 function installmentDetail(inst: BillInstallmentItem, person: string | null): string | null {
   const parts: string[] = [];
   if (inst.numberOfInstallments > 1)
@@ -173,6 +258,7 @@ export function CardInstallmentTable({
         detail: installmentDetail(inst, person(inst.personId)),
         category: category(inst.categoryId),
         amount: brl(inst.amount),
+        value: inst.amount,
         isRefund: false,
         busy,
         actions: [
@@ -194,6 +280,7 @@ export function CardInstallmentTable({
         detail: ["Estorno", person(refund.personId)].filter(Boolean).join(" · "),
         category: category(refund.categoryId),
         amount: `+ ${brl(refund.amount)}`,
+        value: -refund.amount,
         isRefund: true,
         busy,
         actions: [
@@ -207,6 +294,21 @@ export function CardInstallmentTable({
     }),
   ];
 
+  const [search, setSearch] = useState("");
+  const [date, setDate] = useState("");
+  const [sortKey, setSortKey] = useState<BillSortKey>("date");
+  const [sortDir, setSortDir] = useState<BillSortDir>("desc");
+  const visibleRows = filterAndSortBillRows(rows, { search, date, sortKey, sortDir });
+  const filtering = search.trim() !== "" || date !== "";
+
+  function sortBy(key: BillSortKey) {
+    if (key === sortKey) setSortDir((d) => (d === "desc" ? "asc" : "desc"));
+    else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  }
+
   const hasUnpaid = entry.installments.some((i) => !i.isPaid);
   const hasPaid = entry.installments.some((i) => i.isPaid);
 
@@ -219,46 +321,84 @@ export function CardInstallmentTable({
 
   return (
     <div>
-      <div className="flex items-center justify-end gap-2 px-4 pb-3 lg:px-5">
-        <button
-          type="button"
-          onClick={exportCsv}
-          className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted"
-        >
-          Exportar
-        </button>
-        {hasUnpaid && (
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-3 lg:px-5">
+        <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:flex-1">
+          <label className="relative flex min-w-0 basis-full items-center lg:max-w-64 lg:flex-1 lg:basis-auto">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar descrição"
+              aria-label="Buscar descrição"
+              className="h-11 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring lg:h-9 lg:rounded-lg"
+            />
+          </label>
+          <DatePicker
+            value={date}
+            onChange={setDate}
+            placeholder="Data"
+            ariaLabel="Filtrar por data"
+            className="h-11 w-36 rounded-xl border-border bg-card lg:h-9 lg:rounded-lg"
+          />
+          {filtering && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setDate("");
+              }}
+              className="h-11 rounded-xl px-3 text-sm text-muted-foreground transition-colors hover:text-foreground lg:h-9"
+            >
+              Limpar
+            </button>
+          )}
+          <MobileSort sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+        </div>
+        <div className="ml-auto flex items-center gap-2">
           <button
             type="button"
-            onClick={onPay}
-            disabled={paying}
-            className="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+            onClick={exportCsv}
+            className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:bg-muted"
           >
-            {paying ? "Pagando…" : "Marcar como paga"}
+            Exportar
           </button>
-        )}
-        {hasPaid && (
-          <DropdownMenu
-            align="right"
-            items={[
-              {
-                label: unpaying ? "Desfazendo…" : "Desfazer pagamento",
-                onClick: onUnpay,
-                variant: "destructive",
-              },
-            ]}
-            trigger={
-              <button
-                type="button"
-                aria-label={`Mais ações de ${entry.card.name}`}
-                disabled={unpaying}
-                className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-card transition-colors hover:bg-muted disabled:opacity-60"
-              >
-                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-              </button>
-            }
-          />
-        )}
+          {hasUnpaid && (
+            <button
+              type="button"
+              onClick={onPay}
+              disabled={paying}
+              className="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+            >
+              {paying ? "Pagando…" : "Marcar como paga"}
+            </button>
+          )}
+          {hasPaid && (
+            <DropdownMenu
+              align="right"
+              items={[
+                {
+                  label: unpaying ? "Desfazendo…" : "Desfazer pagamento",
+                  onClick: onUnpay,
+                  variant: "destructive",
+                },
+              ]}
+              trigger={
+                <button
+                  type="button"
+                  aria-label={`Mais ações de ${entry.card.name}`}
+                  disabled={unpaying}
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-card transition-colors hover:bg-muted disabled:opacity-60"
+                >
+                  <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                </button>
+              }
+            />
+          )}
+        </div>
       </div>
       <table
         aria-label={`Lançamentos de ${entry.card.name}`}
@@ -266,27 +406,43 @@ export function CardInstallmentTable({
       >
         <thead className="hidden lg:table-header-group">
           <tr className="text-left text-xs font-medium text-muted-foreground">
-            <th scope="col" className={cn(CELL, "w-[84px] py-1.5 font-medium")}>
-              Data
-            </th>
+            <SortHeader
+              label="Data"
+              column="date"
+              className="w-[84px]"
+              {...{ sortKey, sortDir, onSort: sortBy }}
+            />
             <th scope="col" className={cn(CELL, "py-1.5 font-medium")}>
               Descrição
             </th>
             <th scope="col" className={cn(CELL, "w-[164px] py-1.5 font-medium")}>
               Categoria
             </th>
-            <th scope="col" className={cn(CELL, "w-[134px] py-1.5 text-right font-medium")}>
-              Valor
-            </th>
+            <SortHeader
+              label="Valor"
+              column="amount"
+              className="w-[134px] text-right"
+              {...{ sortKey, sortDir, onSort: sortBy }}
+            />
             <th scope="col" className={cn(CELL, "w-[54px] py-1.5")}>
               <span className="sr-only">Ações</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {visibleRows.map((row) => (
             <BillRow key={row.key} row={row} />
           ))}
+          {visibleRows.length === 0 && (
+            <tr>
+              <td
+                colSpan={5}
+                className={cn(CELL, "py-6 text-center text-sm text-muted-foreground")}
+              >
+                Nenhum lançamento encontrado
+              </td>
+            </tr>
+          )}
         </tbody>
         <tfoot>
           <tr className="bg-background">

@@ -94,10 +94,10 @@ test.describe("fatura cartão", () => {
     await expect(page.getByRole("heading", { name: "Novo estorno" })).toBeVisible();
   });
 
-  test("nova compra dialog opens and closes", async ({ page }) => {
+  test("nova compra sheet opens and closes", async ({ page }) => {
     await page.getByRole("button", { name: "Nova compra" }).click();
 
-    const dialog = page.getByRole("heading", { name: "Nova transação" });
+    const dialog = page.getByRole("heading", { name: "Nova compra" });
     await expect(dialog).toBeVisible();
     await expect(page.getByLabel("Pessoa")).toBeVisible();
     await expect(page.locator('label:text-is("Valor")')).toBeVisible();
@@ -146,7 +146,7 @@ test.describe("fatura cartão", () => {
     await page.getByRole("button", { name: "Adicionar Compra com Cartão" }).click();
 
     await expect(page.getByText("Transação salva com sucesso.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Nova transação" })).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nova compra" })).not.toBeVisible();
     // The dialog closing doesn't guarantee the list's background refetch has landed yet.
     await page.waitForLoadState("networkidle");
 
@@ -212,7 +212,7 @@ test.describe("fatura cartão", () => {
     await submitButton.click();
 
     await expect(page.getByText("Transação salva com sucesso.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Nova transação" })).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nova compra" })).not.toBeVisible();
     await page.waitForLoadState("networkidle");
 
     // A split purchase creates one row per person, each with their own share of the total.
@@ -269,7 +269,7 @@ test.describe("fatura cartão", () => {
     await page.getByRole("button", { name: "Adicionar Compra com Cartão" }).click();
 
     await expect(page.getByText("Transação salva com sucesso.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Nova transação" })).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nova compra" })).not.toBeVisible();
     await page.waitForLoadState("networkidle");
 
     // Total (R$ 150,00) split across 3 installments of R$ 50,00 each; search forward if the
@@ -324,7 +324,7 @@ test.describe("fatura cartão", () => {
     await page.getByRole("button", { name: "Adicionar Compra com Cartão" }).click();
 
     await expect(page.getByText("Transação salva com sucesso.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Nova transação" })).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nova compra" })).not.toBeVisible();
     await page.waitForLoadState("networkidle");
 
     // The global filter is still scoped to fixturePersonName, so only their own row is visible

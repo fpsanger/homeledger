@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Mobile tab bar is now a floating, centered pill above the iOS home indicator; the app opts into `viewport-fit=cover` so safe-area insets apply on iPhone.
+
 - Redesign, first step: new app shell and dashboard (the rest of the screens follow in later PRs).
   - **Navigation**: the top bar is replaced by a sidebar on desktop (grouped into Lançamentos, Cartões and Configurações, with the pending-review count, privacy and theme toggles) and, on phones and tablets, a top bar plus bottom tabs (Início, Transações, a "+" that opens the new-transaction form, A revisar and Mais). ⌘K / Ctrl+K opens a quick search to jump to any section or start a transaction. The person filter is now a "Casa / person" segmented control in the shell and still applies to every page. `/transactions?new=1` opens the new-transaction form.
   - **Dashboard ("Visão geral")**: a year summary (income, expenses, balance, average monthly expense, highest month, share of income left), the year's investment contributions, and a monthly section with the month balance, a banner when purchases wait for review, a month-by-month view that switches between chart and table, and expenses by category. The per-person stacked charts and the separate income-vs-expense and investment-rate charts are gone; the year table now lives in the "Lista" view.

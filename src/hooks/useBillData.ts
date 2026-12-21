@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { isCardFullyPaid } from "@/components/credit-cards/BillView.helpers";
+import { remainingAmount } from "@/components/credit-cards/BillView.helpers";
 import type {
   BillEntry,
   BillInstallmentItem,
@@ -287,9 +287,7 @@ export function useBillData(initialPersonId: string) {
   function toggleAll() {
     setExpanded(allExpanded ? new Set() : new Set(bill.map((e) => e.card.id)));
   }
-  const openTotal = bill
-    .filter((e) => !isCardFullyPaid(e.installments))
-    .reduce((sum, e) => sum + e.total, 0);
+  const openTotal = bill.reduce((sum, e) => sum + remainingAmount(e.installments, e.refunds), 0);
 
   return {
     year,

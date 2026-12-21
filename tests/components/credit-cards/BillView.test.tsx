@@ -139,6 +139,33 @@ describe("BillView", () => {
       expect(await screen.findByText(/2 cartões · R\$\s499,00 em aberto/)).toBeInTheDocument();
     });
 
+    it("counts a partly paid bill by what is left, and signs purchases and refunds", async () => {
+      mockFetchResponses([
+        {
+          ...BILL[0],
+          installments: [installment("i1", "Geladeira", 499), installment("i3", "Pago", 100, true)],
+          refunds: [
+            {
+              id: "r1",
+              creditCardId: "c1",
+              personId: "person-1",
+              description: "Estorno Amazon",
+              amount: 50,
+              refundDate: "2026-11-20T00:00:00.000Z",
+              categoryId: null,
+            },
+          ],
+          total: 549,
+        },
+      ]);
+      render(<BillView />);
+
+      expect(await screen.findByText(/R\$\s449,00 em aberto/)).toBeInTheDocument();
+      const table = screen.getByRole("table", { name: "Lançamentos de Itaú Azul" });
+      expect(within(table).getByText(/^−\sR\$\s499,00$/)).toBeInTheDocument();
+      expect(within(table).getByText(/^\+\sR\$\s50,00$/)).toBeInTheDocument();
+    });
+
     it("opens only the first card, then expands and collapses all", async () => {
       render(<BillView />);
 

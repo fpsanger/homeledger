@@ -244,7 +244,7 @@ export function CardInstallmentTable({
   onPay: () => void;
   onUnpay: () => void;
 }) {
-  const { brl } = useMoney();
+  const { brl, signed } = useMoney();
   const person = (id: string) => (showPerson ? (personMap.get(id) ?? null) : null);
   const category = (id: string | null) => (id ? (categoryMap.get(id) ?? null) : null);
 
@@ -257,7 +257,7 @@ export function CardInstallmentTable({
         description: inst.purchaseDescription || "Sem descrição",
         detail: installmentDetail(inst, person(inst.personId)),
         category: category(inst.categoryId),
-        amount: brl(inst.amount),
+        amount: signed(inst.amount, "expense"),
         value: inst.amount,
         isRefund: false,
         busy,
@@ -279,7 +279,7 @@ export function CardInstallmentTable({
         description: refund.description || "Estorno",
         detail: ["Estorno", person(refund.personId)].filter(Boolean).join(" · "),
         category: category(refund.categoryId),
-        amount: `+ ${brl(refund.amount)}`,
+        amount: signed(refund.amount, "income"),
         value: -refund.amount,
         isRefund: true,
         busy,

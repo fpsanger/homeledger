@@ -143,7 +143,7 @@ test.describe("fatura cartão", () => {
     await page.locator("#u-description").fill(description);
     await pickBillingMonth(page);
 
-    await page.getByRole("button", { name: "Adicionar Compra com Cartão" }).click();
+    await page.getByRole("button", { name: "Salvar", exact: true }).click();
 
     await expect(page.getByText("Transação salva com sucesso.")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Nova compra" })).not.toBeVisible();
@@ -207,7 +207,7 @@ test.describe("fatura cartão", () => {
     await page.locator("#u-description").fill(description);
     await pickBillingMonth(page);
 
-    const submitButton = page.getByRole("button", { name: "Adicionar Compra com Cartão" });
+    const submitButton = page.getByRole("button", { name: "Salvar", exact: true });
     await expect(submitButton).toBeEnabled();
     await submitButton.click();
 
@@ -266,7 +266,7 @@ test.describe("fatura cartão", () => {
     await page.locator("#u-description").fill(description);
     await pickBillingMonth(page);
 
-    await page.getByRole("button", { name: "Adicionar Compra com Cartão" }).click();
+    await page.getByRole("button", { name: "Salvar", exact: true }).click();
 
     await expect(page.getByText("Transação salva com sucesso.")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Nova compra" })).not.toBeVisible();
@@ -321,7 +321,7 @@ test.describe("fatura cartão", () => {
     const description = `E2E split default ${Date.now()}`;
     await page.locator("#u-description").fill(description);
     await pickBillingMonth(page);
-    await page.getByRole("button", { name: "Adicionar Compra com Cartão" }).click();
+    await page.getByRole("button", { name: "Salvar", exact: true }).click();
 
     await expect(page.getByText("Transação salva com sucesso.")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Nova compra" })).not.toBeVisible();

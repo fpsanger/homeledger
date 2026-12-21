@@ -1,5 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 
+/** Only the first card starts open; open them all so every row is in the page. */
+async function expandAllCards(page: Page) {
+  const expandAll = page.getByRole("button", { name: "Expandir todas" });
+  if (await expandAll.isVisible()) await expandAll.click();
+}
+
 /**
  * The bill a purchase lands on depends on the card's closure day, so its rows can be a month or
  * more ahead of the purchase date. Wait for the expected rows at each month before stepping
@@ -8,6 +14,7 @@ import { expect, type Page, test } from "@playwright/test";
  */
 async function rowsForDescription(page: Page, description: string, expected = 1) {
   const MONTHS_AHEAD = 4;
+  await expandAllCards(page);
   let rows = page.getByRole("row").filter({ hasText: description });
   for (let month = 0; month <= MONTHS_AHEAD; month++) {
     try {
@@ -15,8 +22,9 @@ async function rowsForDescription(page: Page, description: string, expected = 1)
       return rows;
     } catch {
       if (month === MONTHS_AHEAD) return rows;
-      await page.getByRole("button", { name: "→" }).click();
+      await page.getByRole("button", { name: "Próximo mês" }).click();
       await page.waitForLoadState("networkidle");
+      await expandAllCards(page);
       rows = page.getByRole("row").filter({ hasText: description });
     }
   }
@@ -74,16 +82,16 @@ test.describe("fatura cartão", () => {
     await page.goto("/installments");
   });
 
-  test("page loads with header and summary", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Fatura cartão", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "←" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "→" })).toBeVisible();
-    await expect(page.getByText("Total da fatura")).toBeVisible();
-    await expect(page.getByRole("main").getByText("Cartões", { exact: true })).toBeVisible();
-    await expect(page.getByText("Parcelas")).toBeVisible();
-    await expect(page.getByRole("main").getByText("Pessoas")).toBeVisible();
+  test("page loads with header and actions", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Faturas", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mês anterior" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Próximo mês" })).toBeVisible();
+    await expect(page.getByRole("main").getByText(/\d+ cart(ão|ões)/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Nova compra" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Estorno" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Mais ações" }).click();
+    await page.getByRole("menuitem", { name: "Novo estorno" }).click();
+    await expect(page.getByRole("heading", { name: "Novo estorno" })).toBeVisible();
   });
 
   test("nova compra dialog opens and closes", async ({ page }) => {

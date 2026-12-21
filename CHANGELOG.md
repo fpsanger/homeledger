@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Redesign of the **Faturas** screen (`/installments`). Each card's bill is a collapsible section whose header shows the card, its closing and due dates ("fecha 28 dez (em 9 dias) · vence 05 jan"), a status (Aberta, Fechada or Paga) and the total; only the first card starts open, and "Expandir todas / Recolher todas" opens or closes them all. The closing date and the Fechada status are shown only for fixed-closure cards that close in the bill month or the month before; other cards show the due date only. The page header sums what is still open across the month's bills. Inside an open card: "Exportar" downloads its bill as CSV (semicolons, decimal commas, for spreadsheets set to Portuguese), "Marcar como paga" pays it and "Desfazer pagamento" (in the card's menu) reverts it; rows show date, description with the installment ("parcela 3 de 10") and whose it is in the household view, category and amount, with edit/delete in each row's menu, and end with the bill total. "+ Nova compra" stays in the header, and "Novo estorno" moves to the menu beside it. The summary tiles (total, cards, installments, people) and the per-card search, category, date and minimum-amount filters are removed. Amounts in the bill now honor privacy mode.
+
 - Mobile tab bar is now a floating, centered pill above the iOS home indicator; the app opts into `viewport-fit=cover` so safe-area insets apply on iPhone.
 
 - Redesign, first step: new app shell and dashboard (the rest of the screens follow in later PRs).

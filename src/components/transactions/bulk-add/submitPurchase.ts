@@ -1,9 +1,9 @@
 import { parseCurrencyBR } from "@/lib/utils";
-import type { PurchaseRow } from "./types";
+import type { BulkRow } from "./types";
 
 export async function submitPurchase(
   personId: string,
-  row: PurchaseRow,
+  row: Pick<BulkRow, "amount" | "numberOfInstallments" | "date" | "categoryId" | "description">,
   creditCardId: string,
   billingMonth = "",
 ): Promise<{ isDuplicate: boolean }> {

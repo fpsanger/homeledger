@@ -18,51 +18,50 @@ test.describe("bulk add credit card purchases", () => {
     await page.goto("/credit-cards/bulk-add");
 
     await expect(page).toHaveURL(/\/transactions\/bulk-add$/);
-    await expect(page.getByRole("heading", { name: "Compras no cartão" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Lançar vários" })).toBeVisible();
   });
 
-  test("add a single and a 3x purchase to the same card, then clean up", async ({ page }) => {
-    await page.getByRole("button", { name: "Selecione o cartão" }).click();
+  test("add a single and a 3x purchase on a card from the Pagamento column", async ({ page }) => {
+    const rows = page.getByTestId("bulk-add-row");
+    const firstRow = rows.nth(0);
+    const payment = firstRow.getByLabel("Pagamento");
+    const cardOption = payment.locator("option", { hasText: fixtureCardName });
     await expect
-      .poll(() => page.locator("[cmdk-item]", { hasText: fixtureCardName }).count(), {
-        message: "the E2E credit-card fixture should be available",
-      })
+      .poll(() => cardOption.count(), { message: "the E2E credit-card fixture should be listed" })
       .toBeGreaterThan(0);
-    const cardName =
-      (await page.locator("[cmdk-item]", { hasText: fixtureCardName }).textContent()) ?? "";
-    await page.locator("[cmdk-item]", { hasText: fixtureCardName }).click();
-    await page.getByRole("button", { name: "Adicionar cartão" }).click();
+    const cardValue = (await cardOption.first().getAttribute("value")) ?? "";
 
-    const section = page.getByRole("region", { name: `Compras no ${cardName}` });
-    const personSelect = section.getByLabel("Pessoa");
+    const personSelect = firstRow.getByLabel("Pessoa");
     await expect
       .poll(() => personSelect.locator("option").count(), {
         message: "the E2E person fixture should be available",
       })
       .toBeGreaterThan(1);
-    const fixturePersonValue = await personSelect
-      .locator("option", { hasText: fixturePersonName })
-      .getAttribute("value");
-    await personSelect.selectOption(fixturePersonValue ?? "");
+    const personValue =
+      (await personSelect
+        .locator("option", { hasText: fixturePersonName })
+        .getAttribute("value")) ?? "";
 
-    const rows = section.getByTestId("purchase-row");
-    await expect(rows).toHaveCount(1);
+    // Set the defaults once; the starter row and every new row follow them.
+    const defaults = page.getByRole("region", { name: "Valores padrão" });
+    await defaults.getByLabel("Pagamento").selectOption(cardValue);
+    await defaults.getByLabel("Pessoa").selectOption(personValue);
 
     const descriptionA = `E2E bulk purchase A ${Date.now()}`;
-    await rows.nth(0).getByPlaceholder("Valor").fill("111,00");
-    await rows.nth(0).getByPlaceholder("Descrição (opcional)").fill(descriptionA);
-
-    await section.getByRole("button", { name: "Adicionar compra" }).click();
+    await firstRow.getByLabel("Valor total").fill("111,00");
+    await firstRow.getByLabel("Descrição").fill(descriptionA);
+    await firstRow.getByLabel("Descrição").press("Enter");
     await expect(rows).toHaveCount(2);
 
     const descriptionB = `E2E bulk purchase B ${Date.now()}`;
-    await rows.nth(1).getByLabel("Número de parcelas").selectOption("3");
-    await rows.nth(1).getByLabel("Valor total").fill("300,00");
-    await expect(rows.nth(1).getByLabel("Valor da parcela")).toHaveValue("R$ 100,00");
-    await rows.nth(1).getByPlaceholder("Descrição (opcional)").fill(descriptionB);
+    const secondRow = rows.nth(1);
+    await expect(secondRow.getByLabel("Pagamento")).toHaveValue(cardValue);
+    await secondRow.getByLabel("Número de parcelas").selectOption("3");
+    await secondRow.getByLabel("Valor total").fill("300,00");
+    await expect(secondRow.getByLabel("Valor da parcela")).toHaveValue("R$ 100,00");
+    await secondRow.getByLabel("Descrição").fill(descriptionB);
 
-    // The untouched starter row of the normal section is skipped, not reported as an error.
-    await page.getByRole("button", { name: "Enviar tudo" }).click();
+    await page.getByRole("button", { name: "Salvar 2 lançamentos" }).click();
 
     await expect(page.getByText(/lançamento\(s\) salvo\(s\)\./)).toBeVisible();
     await expect(page).toHaveURL(/\/transactions$/);

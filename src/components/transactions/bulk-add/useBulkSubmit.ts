@@ -1,10 +1,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import type { ClosureType } from "../../credit-cards/bulk-add/types";
-import type { CardSections } from "../../credit-cards/bulk-add/useCardSections";
-import { cardJobs, normalJobs, type Outcome, runJobs } from "./submitAll";
-import type { NormalRows } from "./useNormalRows";
+import { bulkJobs, type Outcome, runJobs } from "./submitAll";
+import type { ClosureType } from "./types";
+import type { BulkRows } from "./useBulkRows";
 
 type Progress = { current: number; total: number };
 
@@ -12,12 +11,8 @@ function closureTypesOf(cards: { id: string; closureType: ClosureType }[]) {
   return Object.fromEntries(cards.map((c) => [c.id, c.closureType]));
 }
 
-/** Sends every pending row of both sections, one request each, and reports the outcome once. */
-export function useBulkSubmit(
-  normal: NormalRows,
-  cards: CardSections,
-  creditCards: { id: string; closureType: ClosureType }[],
-) {
+/** Sends every pending row, one request each, and reports the outcome once. */
+export function useBulkSubmit(bulk: BulkRows, cards: { id: string; closureType: ClosureType }[]) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -25,12 +20,9 @@ export function useBulkSubmit(
   async function submitAll() {
     if (submitting) return;
 
-    const jobs = [
-      ...normalJobs(normal.rows, normal.updateRow),
-      ...cardJobs(cards.sections, closureTypesOf(creditCards), cards.updateRow),
-    ];
+    const jobs = bulkJobs(bulk.rows, closureTypesOf(cards), bulk.updateRow);
     if (jobs.length === 0) {
-      toast.error("Nada para enviar.");
+      toast.error("Nada para salvar.");
       return;
     }
 
@@ -50,7 +42,7 @@ function reportOutcome(
 ) {
   if (succeeded > 0) toast.success(`${succeeded} lançamento(s) salvo(s).`);
   if (failed > 0) {
-    toast.error(`${failed} linha(s) com erro. Corrija e envie novamente.`);
+    toast.error(`${failed} linha(s) com erro. Corrija e salve novamente.`);
     if (succeeded > 0) router.refresh();
     return;
   }

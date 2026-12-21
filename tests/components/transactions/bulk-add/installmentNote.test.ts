@@ -1,7 +1,7 @@
 import {
   describeInstallmentSplit,
   formatBRL,
-} from "@/components/credit-cards/bulk-add/installmentNote";
+} from "@/components/transactions/bulk-add/installmentNote";
 
 const nbsp = " ";
 

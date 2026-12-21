@@ -1,4 +1,4 @@
-import { splitInstallmentCents, toCents } from "../../transactions/unifiedTransactionForm/billing";
+import { splitInstallmentCents, toCents } from "../unifiedTransactionForm/billing";
 
 /** Grouped pt-BR currency, so notes read like the figures on the bill. */
 export function formatBRL(cents: number): string {

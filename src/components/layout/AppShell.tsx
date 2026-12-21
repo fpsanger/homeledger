@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar people={people} personId={personId} onPersonChange={setPersonId} />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pt-7 lg:px-10 lg:pb-12">
+        <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pt-7 lg:px-10 lg:pb-12">
           {children}
         </main>
       </div>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
@@ -34,6 +34,9 @@ export const metadata: Metadata = {
     title: "HomeLedger",
   },
 };
+
+// viewport-fit=cover makes env(safe-area-inset-*) report real values on iOS.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({
   children,

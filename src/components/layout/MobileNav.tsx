@@ -23,7 +23,7 @@ type TopBarProps = {
 /** Phone/tablet header (below lg): brand, whose data is shown, privacy. */
 export function MobileTopBar({ people, personId, onPersonChange }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/95 px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] backdrop-blur lg:hidden">
       <Link href="/dashboard" aria-label="HomeLedger, visão geral" className="shrink-0">
         <BrandMark />
       </Link>
@@ -46,7 +46,7 @@ type TabBarProps = {
 };
 
 const TAB_CLASS =
-  "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Phone/tablet bottom tabs (below lg). */
 export function MobileTabBar({ pathname, pendingCount, moreOpen, onToggleMore }: TabBarProps) {
@@ -54,7 +54,10 @@ export function MobileTabBar({ pathname, pendingCount, moreOpen, onToggleMore }:
     const active = !moreOpen && isActivePath(pathname, href);
     return {
       "aria-current": active ? ("page" as const) : undefined,
-      className: cn(TAB_CLASS, active ? "font-semibold text-primary" : "text-muted-foreground"),
+      className: cn(
+        TAB_CLASS,
+        active ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground",
+      ),
     };
   };
   const moreActive = moreOpen || !TAB_HREFS.some((h) => isActivePath(pathname, h));
@@ -62,7 +65,7 @@ export function MobileTabBar({ pathname, pendingCount, moreOpen, onToggleMore }:
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4.5rem+env(safe-area-inset-bottom))] items-stretch border-t border-border bg-card px-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 lg:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-stretch rounded-[28px] border border-border/60 bg-card/80 px-1.5 py-1.5 shadow-lg backdrop-blur-xl lg:hidden"
     >
       <Link href="/dashboard" {...tab("/dashboard")}>
         <Activity className="h-[22px] w-[22px]" aria-hidden="true" />
@@ -77,7 +80,7 @@ export function MobileTabBar({ pathname, pendingCount, moreOpen, onToggleMore }:
         aria-label="Nova transação"
         className="flex flex-1 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-primary-foreground">
+        <span className="grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm">
           <Plus className="h-[22px] w-[22px]" strokeWidth={2.4} aria-hidden="true" />
         </span>
       </Link>
@@ -87,7 +90,7 @@ export function MobileTabBar({ pathname, pendingCount, moreOpen, onToggleMore }:
           <span
             role="status"
             aria-label={`${pendingCount} compras para revisar`}
-            className="absolute left-[54%] top-0 rounded-full bg-warning px-1.5 text-[10px] font-bold tabular-nums text-background"
+            className="absolute left-[54%] top-0.5 rounded-full bg-warning px-1.5 text-[10px] font-bold tabular-nums text-background"
           >
             {pendingCount}
           </span>
@@ -100,7 +103,7 @@ export function MobileTabBar({ pathname, pendingCount, moreOpen, onToggleMore }:
         aria-controls="mobile-more-sheet"
         className={cn(
           TAB_CLASS,
-          moreActive ? "font-semibold text-primary" : "text-muted-foreground",
+          moreActive ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground",
         )}
       >
         <Ellipsis className="h-[22px] w-[22px]" aria-hidden="true" />
@@ -144,7 +147,7 @@ export function MoreSheet({ open, pathname, onClose }: MoreSheetProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Mais seções"
-        className="absolute inset-x-0 bottom-0 flex max-h-[80vh] flex-col gap-4 overflow-y-auto rounded-t-2xl border-t border-border bg-card px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 animate-fade-in"
+        className="absolute inset-x-0 bottom-0 flex max-h-[80vh] flex-col gap-4 overflow-y-auto rounded-t-2xl border-t border-border bg-card px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 animate-fade-in"
       >
         <div className="flex items-center justify-between">
           <span className="text-[15px] font-semibold">Mais</span>

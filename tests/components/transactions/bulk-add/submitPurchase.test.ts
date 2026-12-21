@@ -1,11 +1,11 @@
-import { submitPurchase } from "@/components/credit-cards/bulk-add/submitPurchase";
-import { createEmptyRow, type PurchaseRow } from "@/components/credit-cards/bulk-add/types";
+import { submitPurchase } from "@/components/transactions/bulk-add/submitPurchase";
+import { type BulkRow, createEmptyRow } from "@/components/transactions/bulk-add/types";
 
 const fetchMock = jest.fn();
 
-function row(patch: Partial<PurchaseRow> = {}): PurchaseRow {
+function row(patch: Partial<BulkRow> = {}): BulkRow {
   return {
-    ...createEmptyRow("2026-08-17"),
+    ...createEmptyRow({ personId: "person-1", date: "2026-08-17", payment: "card:card-1" }),
     amount: "1.234,56",
     categoryId: "category-1",
     description: "Compra",

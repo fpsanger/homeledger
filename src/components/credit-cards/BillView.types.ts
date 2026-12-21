@@ -1,5 +1,13 @@
-export type BillSortKey = "description" | "amount" | "date";
-export type BillSortDir = "asc" | "desc";
+import type { ClosureType } from "@/domain/entities/CreditCard";
+
+/** The card fields that decide when one of its bills closes and is due. */
+export type BillCardRules = {
+  closureType: ClosureType;
+  fixedClosureDay: number | null;
+  fixedClosurePreviousMonth: boolean;
+  closureNextMonth: boolean;
+  dueDayOfMonth: number;
+};
 
 export type BillInstallmentItem = {
   id: string;
@@ -51,7 +59,7 @@ export type RefundItem = {
 };
 
 export type BillEntry = {
-  card: { id: string; name: string };
+  card: { id: string; name: string } & BillCardRules;
   dueDayOfMonth: number;
   installments: BillInstallmentItem[];
   refunds: RefundItem[];

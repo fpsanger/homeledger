@@ -40,9 +40,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar people={people} personId={personId} onPersonChange={setPersonId} />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pt-7 lg:px-10 lg:pb-12">
-          {children}
-        </main>
+        {/* Keeps content out of the notch in landscape (insets are 0 elsewhere). */}
+        <div className="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+          <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pt-7 lg:px-10 lg:pb-12">
+            {children}
+          </main>
+        </div>
       </div>
       <MoreSheet open={moreOpen} pathname={pathname} onClose={closeMore} />
       <MobileTabBar

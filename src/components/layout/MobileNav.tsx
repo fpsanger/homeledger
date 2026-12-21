@@ -23,7 +23,7 @@ type TopBarProps = {
 /** Phone/tablet header (below lg): brand, whose data is shown, privacy. */
 export function MobileTopBar({ people, personId, onPersonChange }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/95 px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/95 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] backdrop-blur lg:hidden">
       <Link href="/dashboard" aria-label="HomeLedger, visão geral" className="shrink-0">
         <BrandMark />
       </Link>
@@ -147,7 +147,7 @@ export function MoreSheet({ open, pathname, onClose }: MoreSheetProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Mais seções"
-        className="absolute inset-x-0 bottom-0 flex max-h-[80vh] flex-col gap-4 overflow-y-auto rounded-t-2xl border-t border-border bg-card px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 animate-fade-in"
+        className="absolute inset-x-0 bottom-0 flex max-h-[80vh] flex-col gap-4 overflow-y-auto rounded-t-2xl border-t border-border bg-card pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 animate-fade-in"
       >
         <div className="flex items-center justify-between">
           <span className="text-[15px] font-semibold">Mais</span>

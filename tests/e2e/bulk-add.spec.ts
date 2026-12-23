@@ -21,6 +21,14 @@ test.describe("bulk add", () => {
     await expect(page.getByRole("heading", { name: "Lançar vários" })).toBeVisible();
   });
 
+  test("entry point navigates from the transactions page on phones", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/transactions");
+    await page.getByRole("link", { name: "Lançar vários" }).click();
+    await expect(page).toHaveURL(/\/transactions\/bulk-add$/);
+    await expect(page.getByRole("heading", { name: "Lançar vários" })).toBeVisible();
+  });
+
   test("Enter in the description creates the next row", async ({ page }) => {
     await page.getByTestId("bulk-add-row").nth(0).getByLabel("Descrição").press("Enter");
     await expect(page.getByTestId("bulk-add-row")).toHaveCount(2);

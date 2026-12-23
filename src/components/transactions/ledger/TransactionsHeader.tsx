@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ListPlus, Search } from "lucide-react";
 import Link from "next/link";
 import { useMoney } from "@/components/dashboard/useMoney";
 import { MonthNav } from "@/components/monthly-view/MonthNav";
@@ -9,7 +9,7 @@ import { countLabel } from "./LedgerList";
 
 type Totals = { income: number; expenses: number; balance: number };
 
-/** Page title with what the list covers; on desktop also the entry actions. */
+/** Page title with what the list covers; search and "Lançar vários" on phones, every entry action on desktop. */
 export function TransactionsHeader({
   onNew,
   onNewRecurring,
@@ -35,6 +35,14 @@ export function TransactionsHeader({
       >
         <Search className="h-[18px] w-[18px]" aria-hidden="true" />
       </button>
+      <Link
+        href="/transactions/bulk-add"
+        aria-label="Lançar vários"
+        title="Lançar vários"
+        className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-card lg:hidden"
+      >
+        <ListPlus className="h-[18px] w-[18px]" aria-hidden="true" />
+      </Link>
       <div className="hidden items-center gap-2 lg:flex">
         <Link
           href="/transactions/bulk-add"

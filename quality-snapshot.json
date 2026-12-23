@@ -1,16 +1,16 @@
 {
   "coverage": {
-    "statements": 72.76,
-    "branches": 64.54,
-    "functions": 67.82,
-    "lines": 73.42
+    "statements": 73.76,
+    "branches": 65.27,
+    "functions": 68.67,
+    "lines": 74.49
   },
   "violations": {
     "architecture": 0,
     "circularDependencies": 0,
     "complexity": 0,
     "oversizedFiles": 1,
-    "oversizedFunctions": 16
+    "oversizedFunctions": 17
   },
   "details": {
     "architecture": [],
@@ -252,6 +252,23 @@
           },
           "end": {
             "line": 243,
+            "column": 2
+          }
+        },
+        "advices": []
+      },
+      {
+        "severity": "warning",
+        "message": "This function has too many lines (83). Maximum allowed is 80.",
+        "category": "lint/complexity/noExcessiveLinesPerFunction",
+        "location": {
+          "path": "src/components/people/PeopleGrid.tsx",
+          "start": {
+            "line": 45,
+            "column": 8
+          },
+          "end": {
+            "line": 179,
             "column": 2
           }
         },

@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { cn } from "@/lib/utils";
 
-type DropdownItem = {
+export type DropdownItem = {
   label: string;
   onClick: () => void;
   variant?: "default" | "destructive";

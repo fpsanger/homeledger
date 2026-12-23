@@ -1,9 +1,9 @@
 {
   "coverage": {
-    "statements": 72.1,
-    "branches": 64.04,
-    "functions": 66.94,
-    "lines": 72.67
+    "statements": 72.06,
+    "branches": 63.89,
+    "functions": 67.25,
+    "lines": 72.63
   },
   "violations": {
     "architecture": 0,
@@ -225,16 +225,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (113). Maximum allowed is 80.",
+        "message": "This function has too many lines (93). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/loyalty/LoyaltyProgramDetail.tsx",
           "start": {
-            "line": 56,
+            "line": 46,
             "column": 8
           },
           "end": {
-            "line": 256,
+            "line": 200,
             "column": 2
           }
         },

@@ -49,7 +49,7 @@ test.describe("milhas", () => {
 
       await expect(page.getByRole("heading", { name: programName, exact: true })).toBeVisible();
 
-      await page.getByRole("button", { name: "+ Adicionar" }).click();
+      await page.getByRole("button", { name: "+ Nova transação" }).click();
       const txDialog = page.getByRole("heading", { name: "Nova Transação" });
       await expect(txDialog).toBeVisible();
 

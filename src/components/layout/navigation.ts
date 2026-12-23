@@ -2,11 +2,11 @@ import {
   Activity,
   CreditCard,
   Download,
+  Inbox,
   List,
   type LucideIcon,
   Plane,
   Receipt,
-  SquareCheck,
   Tag,
   Users,
 } from "lucide-react";
@@ -21,7 +21,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Lançamentos",
     items: [
       { href: "/transactions", label: "Transações", icon: List },
-      { href: PENDING_HREF, label: "A revisar", icon: SquareCheck },
+      { href: PENDING_HREF, label: "Caixa de entrada", icon: Inbox },
       { href: "/billing-import", label: "Importar extrato", icon: Download },
     ],
   },

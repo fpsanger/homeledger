@@ -9,7 +9,9 @@ import {
 
 const item = (overrides: Partial<PendingItem> = {}): PendingItem => ({
   id: "pending-1",
+  personId: "person-1",
   amount: 12.5,
+  createdAt: "2026-11-16T12:00:00.000Z",
   occurredOn: "2026-11-16T00:00:00.000Z",
   merchant: "Padaria",
   cardName: "Nubank",

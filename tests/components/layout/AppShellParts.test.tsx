@@ -76,7 +76,9 @@ describe("Sidebar", () => {
     const link = screen.getByRole("link", { name: "Transações" });
     expect(link).toHaveAttribute("aria-current", "page");
     expect(link).toHaveAttribute("title", "Transações");
-    expect(screen.getByRole("status", { name: "3 compras para revisar" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "3 compras na caixa de entrada" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Expandir menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -98,7 +100,9 @@ describe("Sidebar", () => {
 
   it("shows how many purchases wait for review", () => {
     renderSidebar("/dashboard", 7);
-    expect(screen.getByRole("status", { name: "7 compras para revisar" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "7 compras na caixa de entrada" }),
+    ).toBeInTheDocument();
   });
 });
 

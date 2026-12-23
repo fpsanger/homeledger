@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Ellipsis, List, Plus, SquareCheck, X } from "lucide-react";
+import { Activity, Ellipsis, Inbox, List, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import type { Person } from "@/hooks/useGlobalPerson";
@@ -85,11 +85,13 @@ export function MobileTabBar({ pathname, pendingCount, moreOpen, onToggleMore }:
         </span>
       </Link>
       <Link href={PENDING_HREF} {...tab(PENDING_HREF)}>
-        <SquareCheck className="h-[22px] w-[22px]" aria-hidden="true" />A revisar
+        <Inbox className="h-[22px] w-[22px]" aria-hidden="true" />
+        <span aria-hidden="true">Entrada</span>
+        <span className="sr-only">Caixa de entrada</span>
         {pendingCount > 0 && (
           <span
             role="status"
-            aria-label={`${pendingCount} compras para revisar`}
+            aria-label={`${pendingCount} compras na caixa de entrada`}
             className="absolute left-[54%] top-0.5 rounded-full bg-warning px-1.5 text-[10px] font-bold tabular-nums text-background"
           >
             {pendingCount}

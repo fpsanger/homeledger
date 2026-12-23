@@ -1,16 +1,16 @@
 {
   "coverage": {
-    "statements": 76.8,
-    "branches": 67.69,
-    "functions": 71.89,
-    "lines": 77.57
+    "statements": 78.23,
+    "branches": 69.14,
+    "functions": 72.53,
+    "lines": 79.23
   },
   "violations": {
     "architecture": 0,
     "circularDependencies": 0,
     "complexity": 0,
     "oversizedFiles": 1,
-    "oversizedFunctions": 18
+    "oversizedFunctions": 19
   },
   "details": {
     "architecture": [],
@@ -269,6 +269,23 @@
           },
           "end": {
             "line": 243,
+            "column": 2
+          }
+        },
+        "advices": []
+      },
+      {
+        "severity": "warning",
+        "message": "This function has too many lines (117). Maximum allowed is 80.",
+        "category": "lint/complexity/noExcessiveLinesPerFunction",
+        "location": {
+          "path": "src/components/pending-transactions/InboxFocusMobile.tsx",
+          "start": {
+            "line": 39,
+            "column": 8
+          },
+          "end": {
+            "line": 220,
             "column": 2
           }
         },

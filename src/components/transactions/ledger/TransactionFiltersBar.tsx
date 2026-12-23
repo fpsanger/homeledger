@@ -194,7 +194,7 @@ export function MobileTypeChips({
       ))}
       {pendingCount > 0 && (
         <Link href={PENDING_HREF} className={cn(chipClass, "gap-1.5 border-border bg-card")}>
-          A revisar
+          Caixa de entrada
           <span className="rounded-full bg-warning-bg px-1.5 text-xs font-semibold tabular-nums text-warning">
             {pendingCount}
           </span>

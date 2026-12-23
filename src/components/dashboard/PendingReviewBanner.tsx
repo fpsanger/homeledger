@@ -23,7 +23,7 @@ export function PendingReviewBanner() {
         </strong>{" "}
         revisão antes de entrar nos relatórios.
       </span>
-      <span className="shrink-0 font-semibold">Revisar →</span>
+      <span className="shrink-0 font-semibold">Abrir caixa de entrada →</span>
     </Link>
   );
 }

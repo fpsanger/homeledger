@@ -22,14 +22,14 @@ What generic budgeting apps can't truthfully claim:
 
 - **Built for Brazilian credit cards:** installments ("parcelado") from purchases made months ago land in the right month; the bill month (fatura) follows each card's closing day; installment rounding is stated, never hidden.
 - **Household and individual, both first-class:** "my expenses" and "the household" are the same app, not two modes, with no login.
-- **Automatic capture with human review:** Apple Pay purchases arrive via an iOS Shortcuts webhook, card statements are imported (CSV/PDF), and categories are suggested (merchant rules → history → local LLM) — everything waits in "A revisar" until a person confirms.
+- **Automatic capture with human review:** Apple Pay purchases arrive via an iOS Shortcuts webhook, card statements are imported (CSV/PDF), and categories are suggested (merchant rules → history → local LLM) — everything waits in the "Caixa de entrada" (inbox) until a person confirms.
 - **Private and self-hosted:** runs on a home server reached over Tailscale; financial data never leaves the household's infrastructure.
 
 ## Operating Context
 
 Phone and desktop are equally important, each for different jobs:
 
-- **Phone (installed PWA, over Tailscale):** quick check-ins, logging an expense on the spot, confirming Apple Pay purchases in "A revisar".
+- **Phone (installed PWA, over Tailscale):** quick check-ins, logging an expense on the spot, confirming Apple Pay purchases in the "Caixa de entrada".
 - **Desktop:** closing and reconciling card bills, importing statements, bulk entry, categories/people management, monthly and annual analysis.
 
 Usage is check-in style rather than all-day: log, review, check what's owed, look at the trend.

@@ -12,6 +12,9 @@ type Input = {
   fixedClosurePreviousMonth: boolean;
   dueDayOfMonth: number;
   closureNextMonth: boolean;
+  color?: string;
+  loyaltyProgramId?: string | null;
+  pointsPerDollar?: number | null;
 };
 
 export async function createCreditCardUseCase(

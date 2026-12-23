@@ -17,6 +17,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         fixedClosurePreviousMonth: body.fixedClosurePreviousMonth ?? false,
         dueDayOfMonth: body.dueDayOfMonth,
         closureNextMonth: body.closureNextMonth ?? false,
+        color: body.color,
+        loyaltyProgramId: body.loyaltyProgramId,
+        pointsPerDollar: body.pointsPerDollar,
       },
       creditCard,
     );

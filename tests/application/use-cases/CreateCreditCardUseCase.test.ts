@@ -57,4 +57,29 @@ describe("createCreditCardUseCase", () => {
     ).rejects.toThrow("Name is required");
     expect(repo.save).not.toHaveBeenCalled();
   });
+
+  it("passes the color and loyalty program to the repository", async () => {
+    const repo = makeRepo();
+    await createCreditCardUseCase(
+      {
+        name: "Nubank",
+        closureType: "FIXED",
+        fixedClosureDay: 25,
+        fixedClosurePreviousMonth: false,
+        dueDayOfMonth: 10,
+        closureNextMonth: false,
+        color: "#6b2fa8",
+        loyaltyProgramId: "prog-1",
+        pointsPerDollar: 1.5,
+      },
+      repo,
+    );
+    expect(repo.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        color: "#6b2fa8",
+        loyaltyProgramId: "prog-1",
+        pointsPerDollar: 1.5,
+      }),
+    );
+  });
 });

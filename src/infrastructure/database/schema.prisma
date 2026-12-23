@@ -47,6 +47,10 @@ model CreditCard {
   dueDayOfMonth             Int
   createdAt                 DateTime             @default(now())
   closureNextMonth          Boolean              @default(false)
+  color                     String               @default("#0b6544")
+  loyaltyProgramId          String?
+  pointsPerDollar           Decimal?             @db.Decimal(6, 2)
+  loyaltyProgram   LoyaltyProgram?      @relation(fields: [loyaltyProgramId], references: [id], onDelete: SetNull)
   purchases        CreditCardPurchase[]
   refunds          CreditCardRefund[]
   pendingTransactions PendingTransaction[]
@@ -252,6 +256,7 @@ model LoyaltyProgram {
   transactions  LoyaltyTransaction[]
   transfersFrom LoyaltyTransfer[]    @relation("TransferFrom")
   transfersTo   LoyaltyTransfer[]    @relation("TransferTo")
+  creditCards   CreditCard[]
 }
 
 model LoyaltyTransfer {

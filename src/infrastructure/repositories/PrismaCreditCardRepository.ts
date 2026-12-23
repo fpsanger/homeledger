@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import type { CreditCardRecord } from "../../domain/entities/CreditCard";
 import type { ICreditCardRepository } from "../../domain/repositories/ICreditCardRepository";
 
@@ -10,6 +10,9 @@ function toRecord(row: {
   fixedClosurePreviousMonth: boolean;
   dueDayOfMonth: number;
   closureNextMonth: boolean;
+  color: string;
+  loyaltyProgramId: string | null;
+  pointsPerDollar: Prisma.Decimal | null;
   createdAt: Date;
 }): CreditCardRecord {
   return {
@@ -20,6 +23,9 @@ function toRecord(row: {
     fixedClosurePreviousMonth: row.fixedClosurePreviousMonth,
     dueDayOfMonth: row.dueDayOfMonth,
     closureNextMonth: row.closureNextMonth,
+    color: row.color,
+    loyaltyProgramId: row.loyaltyProgramId,
+    pointsPerDollar: row.pointsPerDollar === null ? null : Number(row.pointsPerDollar),
     createdAt: row.createdAt,
   };
 }
@@ -37,6 +43,9 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
         fixedClosurePreviousMonth: card.fixedClosurePreviousMonth,
         dueDayOfMonth: card.dueDayOfMonth,
         closureNextMonth: card.closureNextMonth,
+        color: card.color,
+        loyaltyProgramId: card.loyaltyProgramId,
+        pointsPerDollar: card.pointsPerDollar,
       },
     });
     return toRecord(row);
@@ -52,6 +61,9 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
         fixedClosurePreviousMonth: card.fixedClosurePreviousMonth,
         dueDayOfMonth: card.dueDayOfMonth,
         closureNextMonth: card.closureNextMonth,
+        color: card.color,
+        loyaltyProgramId: card.loyaltyProgramId,
+        pointsPerDollar: card.pointsPerDollar,
       },
     });
     return toRecord(row);

@@ -1,16 +1,16 @@
 {
   "coverage": {
-    "statements": 67.65,
-    "branches": 58.25,
-    "functions": 61.99,
-    "lines": 68.07
+    "statements": 69.49,
+    "branches": 61.07,
+    "functions": 64.08,
+    "lines": 69.98
   },
   "violations": {
     "architecture": 0,
     "circularDependencies": 0,
     "complexity": 0,
     "oversizedFiles": 1,
-    "oversizedFunctions": 16
+    "oversizedFunctions": 15
   },
   "details": {
     "architecture": [],
@@ -150,23 +150,6 @@
           },
           "end": {
             "line": 214,
-            "column": 2
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "This function has too many lines (82). Maximum allowed is 80.",
-        "category": "lint/complexity/noExcessiveLinesPerFunction",
-        "location": {
-          "path": "src/components/credit-cards/CreditCardForm.tsx",
-          "start": {
-            "line": 56,
-            "column": 8
-          },
-          "end": {
-            "line": 185,
             "column": 2
           }
         },

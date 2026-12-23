@@ -11,6 +11,9 @@ const FIXED_CARD: CreditCardRecord = {
   dueDayOfMonth: 17,
   closureNextMonth: false,
   fixedClosurePreviousMonth: false,
+  color: "#0b6544",
+  loyaltyProgramId: null,
+  pointsPerDollar: null,
   createdAt: new Date(),
 };
 

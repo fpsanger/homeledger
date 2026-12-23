@@ -89,4 +89,49 @@ describe("createCreditCard", () => {
     const card = createCreditCard(baseFixed);
     expect(card.fixedClosurePreviousMonth).toBe(false);
   });
+
+  it("defaults the color to Ledger Green and leaves the loyalty fields empty", () => {
+    const card = createCreditCard(baseFixed);
+    expect(card.color).toBe("#0b6544");
+    expect(card.loyaltyProgramId).toBeNull();
+    expect(card.pointsPerDollar).toBeNull();
+  });
+
+  it("keeps a valid hex color, lowercased", () => {
+    const card = createCreditCard({ ...baseFixed, color: "#6B2FA8" });
+    expect(card.color).toBe("#6b2fa8");
+  });
+
+  it("throws when the color is not a #rrggbb hex", () => {
+    expect(() => createCreditCard({ ...baseFixed, color: "purple" })).toThrow(
+      "color must be a hex color like #0b6544",
+    );
+  });
+
+  it("keeps the loyalty program and points per dollar", () => {
+    const card = createCreditCard({
+      ...baseFixed,
+      loyaltyProgramId: "prog-1",
+      pointsPerDollar: 2.2,
+    });
+    expect(card.loyaltyProgramId).toBe("prog-1");
+    expect(card.pointsPerDollar).toBe(2.2);
+  });
+
+  it("allows a loyalty program without points per dollar", () => {
+    const card = createCreditCard({ ...baseFixed, loyaltyProgramId: "prog-1" });
+    expect(card.pointsPerDollar).toBeNull();
+  });
+
+  it("throws when points per dollar is set without a loyalty program", () => {
+    expect(() => createCreditCard({ ...baseFixed, pointsPerDollar: 1 })).toThrow(
+      "pointsPerDollar requires a loyalty program",
+    );
+  });
+
+  it("throws when points per dollar is not positive", () => {
+    expect(() =>
+      createCreditCard({ ...baseFixed, loyaltyProgramId: "prog-1", pointsPerDollar: 0 }),
+    ).toThrow("pointsPerDollar must be greater than 0");
+  });
 });

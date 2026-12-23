@@ -9,6 +9,9 @@ const card = (id: string, name: string): CreditCardRecord => ({
   fixedClosurePreviousMonth: false,
   dueDayOfMonth: 20,
   closureNextMonth: false,
+  color: "#0b6544",
+  loyaltyProgramId: null,
+  pointsPerDollar: null,
   createdAt: new Date("2026-01-01"),
 });
 

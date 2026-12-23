@@ -9,9 +9,17 @@ import { type BulkRow, createEmptyRow } from "@/components/transactions/bulk-add
 jest.mock("@/components/ui/category-combobox", () => ({ CategoryCombobox: () => null }));
 jest.mock("@/components/ui/date-picker", () => ({ DatePicker: () => null }));
 jest.mock("@/components/ui/month-picker", () => ({
-  MonthPicker: ({ ariaLabel, placeholder }: { ariaLabel: string; placeholder?: string }) => (
+  MonthPicker: ({
+    ariaLabel,
+    placeholder,
+    value,
+  }: {
+    ariaLabel: string;
+    placeholder?: string;
+    value: string;
+  }) => (
     <button type="button" aria-label={ariaLabel}>
-      {placeholder}
+      {value || placeholder}
     </button>
   ),
 }));
@@ -37,8 +45,8 @@ jest.mock("@/components/ui/currency-input", () => ({
 }));
 
 const cards = [
-  { id: "card-1", name: "Nubank", closureType: "FIXED" as const },
-  { id: "card-2", name: "Itaú", closureType: "VARIABLE" as const },
+  { id: "card-1", name: "Nubank", closureDay: 10 },
+  { id: "card-2", name: "Itaú", closureDay: null },
 ];
 
 function row(patch: Partial<BulkRow> = {}): BulkRow {
@@ -85,10 +93,11 @@ describe("BulkAddRow", () => {
 
     expect(screen.getByLabelText("Número de parcelas")).toBeInTheDocument();
     expect(screen.getByLabelText("Valor total")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Fatura" })).toHaveTextContent("Automática");
+    // Purchase on Aug 17, card closes on the 10th: the next month's bill is suggested.
+    expect(screen.getByRole("button", { name: "Fatura" })).toHaveTextContent("2026-09");
   });
 
-  it("asks for the bill on a VARIABLE card", () => {
+  it("asks for the bill on a card without a closing day", () => {
     renderRow(row({ payment: "card:card-2" }));
 
     expect(screen.getByRole("button", { name: "Fatura" })).toHaveTextContent("Selecione a fatura");

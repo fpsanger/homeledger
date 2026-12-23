@@ -7,7 +7,7 @@ async function expandAllCards(page: Page) {
 }
 
 /**
- * The bill a purchase lands on depends on the card's closure day, so its rows can be a month or
+ * The bill a purchase lands on is the one picked when entering it, so its rows can be a month or
  * more ahead of the purchase date. Wait for the expected rows at each month before stepping
  * forward: a bare count() can read a stale, pre-refresh 0 and skip permanently past the right
  * month, which is what made these searches flaky.
@@ -34,11 +34,6 @@ async function rowsForDescription(page: Page, description: string, expected = 1)
 }
 
 /**
- * "Fatura (mês)" is required when entering a card purchase and starts empty, so every test that
- * submits one must choose a bill. The current month keeps the purchase in the monthly view the
- * tests already search from.
- */
-/**
  * Sets the shell's "Visualizar como" filter ("Casa" or a person's name). It renders as
  * segmented buttons, or as a select when the household has many people; the visible copy
  * (sidebar on desktop, top bar below lg) is the one used.
@@ -61,10 +56,27 @@ async function chooseGlobalPerson(page: Page, name: string) {
   await page.waitForLoadState("networkidle");
 }
 
+/**
+ * "Fatura (mês)" comes suggested from the card's closing day (the fixture closes on the 10th), so
+ * it may point to next month. Tests pick the current month to keep the purchase in the monthly
+ * view they search from.
+ */
 async function pickBillingMonth(page: Page) {
   await page.locator("#u-billing-month").click();
+  await pickCurrentMonth(page);
+}
+
+/**
+ * Picks the current month in an open month picker. The picker opens on the suggested bill's year,
+ * which is next year for a purchase after the card's closing day in December, so go back a year
+ * when the current month is not on screen.
+ */
+async function pickCurrentMonth(page: Page) {
   const label = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  await page.getByRole("button", { name: label, exact: true }).click();
+  const month = page.getByRole("button", { name: label, exact: true });
+  await expect(page.getByRole("button", { name: "Ano anterior" })).toBeVisible();
+  if (!(await month.isVisible())) await page.getByRole("button", { name: "Ano anterior" }).click();
+  await month.click();
 }
 
 function fixtureName(
@@ -152,8 +164,8 @@ test.describe("fatura cartão", () => {
     // The dialog closing doesn't guarantee the list's background refetch has landed yet.
     await page.waitForLoadState("networkidle");
 
-    // Depending on the selected card's closure day, the purchase's first installment
-    // may bill in a later month than the purchase date, so search forward if needed.
+    // The first installment bills on the picked month, which may be later than the
+    // purchase date, so search forward if needed.
     const row = await rowsForDescription(page, description);
     await expect(row).toBeVisible();
 
@@ -218,8 +230,8 @@ test.describe("fatura cartão", () => {
     await page.waitForLoadState("networkidle");
 
     // A split purchase creates one row per person, each with their own share of the total.
-    // Depending on the card's closure day, the first installment may bill in a later month
-    // than the purchase date, so search forward if needed.
+    // The first installment bills on the picked month, which may be later than the
+    // purchase date, so search forward if needed.
     const rows = await rowsForDescription(page, description, 2);
     await expect(rows).toHaveCount(2);
     await expect(rows.filter({ hasText: "200,00" })).toBeVisible();

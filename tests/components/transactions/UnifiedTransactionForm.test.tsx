@@ -116,20 +116,16 @@ describe("UnifiedTransactionForm — defaultPersonId", () => {
 });
 
 describe("UnifiedTransactionForm — billing month (Fatura)", () => {
-  const fixedCard = {
+  const cardWithClosingDay = {
     id: "card-fixed",
     name: "Nubank",
-    closureType: "FIXED" as const,
-    fixedClosureDay: 10,
-    fixedClosurePreviousMonth: false,
-    closureNextMonth: false,
+    closureDay: 10,
   };
-  const variableCard = {
-    ...fixedCard,
+  const cardWithoutClosingDay = {
+    ...cardWithClosingDay,
     id: "card-variable",
     name: "C6",
-    closureType: "VARIABLE" as const,
-    fixedClosureDay: null,
+    closureDay: null,
   };
 
   function renderCreditForm(creditCardId: string) {
@@ -137,7 +133,7 @@ describe("UnifiedTransactionForm — billing month (Fatura)", () => {
       <UnifiedTransactionForm
         people={people}
         categories={categories}
-        creditCards={[fixedCard, variableCard]}
+        creditCards={[cardWithClosingDay, cardWithoutClosingDay]}
         initialValues={{
           ...baseInitialValues,
           type: "credit",
@@ -150,18 +146,21 @@ describe("UnifiedTransactionForm — billing month (Fatura)", () => {
     );
   }
 
-  it.each([
-    ["FIXED", fixedCard.id],
-    ["VARIABLE", variableCard.id],
-  ])("starts empty for a %s card", (_type, cardId) => {
-    renderCreditForm(cardId);
+  it("suggests the fatura from the card's closing day", () => {
+    // Purchase on Jan 15, card closes on the 10th: the next month's bill.
+    renderCreditForm(cardWithClosingDay.id);
+    expect(screen.getByLabelText("Fatura (mês)")).toHaveValue("2026-02");
+  });
+
+  it("starts empty for a card without a closing day", () => {
+    renderCreditForm(cardWithoutClosingDay.id);
     expect(screen.getByLabelText("Fatura (mês)")).toHaveValue("");
   });
 
-  it("requires a fatura before creating a purchase", async () => {
+  it("requires a fatura before creating a purchase on a card without a closing day", async () => {
     const fetchMock = jest.fn();
     global.fetch = fetchMock;
-    renderCreditForm(fixedCard.id);
+    renderCreditForm(cardWithoutClosingDay.id);
 
     fireEvent.click(screen.getByRole("button", { name: "Adicionar Compra com Cartão" }));
 
@@ -176,7 +175,7 @@ describe("UnifiedTransactionForm — billing month (Fatura)", () => {
       <UnifiedTransactionForm
         people={people}
         categories={categories}
-        creditCards={[fixedCard]}
+        creditCards={[cardWithClosingDay]}
         editMode={{ purchaseId: "pur-1" }}
         initialValues={{
           ...baseInitialValues,
@@ -184,7 +183,7 @@ describe("UnifiedTransactionForm — billing month (Fatura)", () => {
           personId: "p1",
           amount: "100,00",
           date: "2026-01-15",
-          creditCardId: fixedCard.id,
+          creditCardId: cardWithClosingDay.id,
           billingMonth: "2026-04",
         }}
       />,
@@ -205,7 +204,7 @@ describe("UnifiedTransactionForm — billing month (Fatura)", () => {
   it("previews installments from the chosen bill and sends it on submit", async () => {
     const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
     global.fetch = fetchMock;
-    renderCreditForm(variableCard.id);
+    renderCreditForm(cardWithoutClosingDay.id);
 
     fireEvent.change(screen.getByLabelText("Fatura (mês)"), { target: { value: "2026-03" } });
     expect(screen.getByText(/mar\/2026/)).toBeInTheDocument();
@@ -216,7 +215,7 @@ describe("UnifiedTransactionForm — billing month (Fatura)", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/installments");
     expect(JSON.parse((init as RequestInit).body as string)).toMatchObject({
-      creditCardId: variableCard.id,
+      creditCardId: cardWithoutClosingDay.id,
       billingMonth: "2026-03",
     });
   });
@@ -226,10 +225,7 @@ describe("UnifiedTransactionForm — linked total and installment amounts", () =
   const card = {
     id: "card-1",
     name: "Card",
-    closureType: "FIXED" as const,
-    fixedClosureDay: 20,
-    fixedClosurePreviousMonth: false,
-    closureNextMonth: false,
+    closureDay: 20,
   };
 
   function renderCreditForm() {
@@ -341,10 +337,7 @@ describe("UnifiedTransactionForm — split credit card purchase", () => {
   const card = {
     id: "card-1",
     name: "Card",
-    closureType: "FIXED" as const,
-    fixedClosureDay: 10,
-    fixedClosurePreviousMonth: false,
-    closureNextMonth: false,
+    closureDay: 10,
   };
 
   it("sends one installment and both split rows for the seeded person", async () => {

@@ -11,11 +11,8 @@ jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh: jest.fn() }) 
 const nubank = {
   id: "c1",
   name: "Nubank",
-  closureType: "FIXED" as const,
-  fixedClosureDay: 28,
-  fixedClosurePreviousMonth: false,
+  closureDay: 28,
   dueDayOfMonth: 5,
-  closureNextMonth: false,
   color: "#6b2fa8",
   loyaltyProgramId: "prog-1",
   pointsPerDollar: 1,
@@ -25,8 +22,7 @@ const xp = {
   ...nubank,
   id: "c2",
   name: "XP Visa",
-  closureType: "VARIABLE" as const,
-  fixedClosureDay: null,
+  closureDay: null,
   color: "#262626",
   loyaltyProgramId: null,
   pointsPerDollar: null,
@@ -69,10 +65,11 @@ describe("CreditCardList", () => {
     await waitFor(() => expect(within(tile).getByText(/3\.412,80/)).toBeTruthy());
   });
 
-  it("hides the loyalty row and explains variable closing", () => {
+  it("hides the rows a card does not have", () => {
     renderList();
     const tile = screen.getByRole("article", { name: "XP Visa" });
-    expect(within(tile).getByText("escolhida na compra")).toBeTruthy();
+    expect(within(tile).queryByText("Fecha")).toBeNull();
+    expect(within(tile).getByText("dia 05")).toBeTruthy();
     expect(within(tile).queryByText("Milhas")).toBeNull();
   });
 
@@ -95,7 +92,14 @@ describe("CreditCardList", () => {
     await waitFor(() => expect(screen.queryByRole("article", { name: "Nubank" })).toBeNull());
   });
 
-  it("opens the new card sheet from the add tile", async () => {
+  it("adds a card only from the header when cards exist", async () => {
+    renderList();
+    expect(screen.queryByRole("button", { name: "Adicionar cartão" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "+ Novo cartão" }));
+    expect(await screen.findByRole("heading", { name: "Novo cartão" })).toBeTruthy();
+  });
+
+  it("shows the add tile as the empty state", async () => {
     renderList([]);
     expect(screen.getByText("Nenhum cartão cadastrado.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Adicionar cartão" }));

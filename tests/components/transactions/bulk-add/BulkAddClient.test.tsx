@@ -59,8 +59,8 @@ const people = [
   { id: "person-2", name: "Ana" },
 ];
 const creditCards = [
-  { id: "card-1", name: "Nubank", closureType: "FIXED" as const },
-  { id: "card-2", name: "Itaú", closureType: "VARIABLE" as const },
+  { id: "card-1", name: "Nubank", closureDay: 10 },
+  { id: "card-2", name: "Itaú", closureDay: null },
 ];
 
 function renderClient() {
@@ -184,7 +184,7 @@ describe("BulkAddClient", () => {
     expect(toast.success).toHaveBeenCalledWith("2 lançamento(s) salvo(s).");
   });
 
-  it("flags a VARIABLE card row without a bill and keeps the page", async () => {
+  it("flags a card row without a bill and keeps the page", async () => {
     renderClient();
     fireEvent.change(inRow(0).getByLabelText("Pagamento"), { target: { value: "card:card-2" } });
     typeAmount(0, "50,00");

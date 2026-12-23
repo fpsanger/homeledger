@@ -1,7 +1,13 @@
 import { submitPurchase } from "./submitPurchase";
 import { submitRow } from "./submitRow";
 import { pendingRows } from "./summary";
-import { type BulkRow, type ClosureType, cardIdOf, validateRow } from "./types";
+import {
+  type BulkRow,
+  type ClosureDays,
+  cardIdOf,
+  effectiveBillingMonth,
+  validateRow,
+} from "./types";
 
 export type RowPatch = {
   status: "loading" | "success" | "error";
@@ -17,20 +23,22 @@ export type SubmitJob = {
 
 export type Outcome = { succeeded: number; failed: number };
 
-function send(row: BulkRow): Promise<{ isDuplicate: boolean }> {
+function send(row: BulkRow, closureDays: ClosureDays): Promise<{ isDuplicate: boolean }> {
   const cardId = cardIdOf(row);
-  return cardId ? submitPurchase(row.personId, row, cardId, row.billingMonth) : submitRow(row);
+  if (!cardId) return submitRow(row);
+  const billingMonth = effectiveBillingMonth(row, closureDays[cardId] ?? null);
+  return submitPurchase(row.personId, row, cardId, billingMonth);
 }
 
 /** One job per pending row: card purchases go to installments, the rest to expenses/incomes. */
 export function bulkJobs(
   rows: BulkRow[],
-  closureTypes: Record<string, ClosureType>,
   update: (clientId: string, patch: RowPatch) => void,
+  closureDays: ClosureDays = {},
 ): SubmitJob[] {
   return pendingRows(rows).map((row) => ({
-    validationError: validateRow(row, closureTypes),
-    send: () => send(row),
+    validationError: validateRow(row, closureDays),
+    send: () => send(row, closureDays),
     update: (patch) => update(row.clientId, patch),
   }));
 }

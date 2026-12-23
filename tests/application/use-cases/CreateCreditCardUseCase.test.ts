@@ -7,10 +7,8 @@ function makeRepo(overrides: Partial<ICreditCardRepository> = {}): ICreditCardRe
     save: jest.fn().mockResolvedValue({
       id: "card-1",
       name: "Nubank",
-      closureType: "FIXED",
-      fixedClosureDay: 25,
+      closureDay: 25,
       dueDayOfMonth: 10,
-      closureNextMonth: false,
       createdAt: new Date(),
     } as CreditCardRecord),
     update: jest.fn(),
@@ -28,11 +26,8 @@ describe("createCreditCardUseCase", () => {
     const result = await createCreditCardUseCase(
       {
         name: "Nubank",
-        closureType: "FIXED",
-        fixedClosureDay: 25,
-        fixedClosurePreviousMonth: false,
+        closureDay: 25,
         dueDayOfMonth: 10,
-        closureNextMonth: false,
       },
       repo,
     );
@@ -46,11 +41,8 @@ describe("createCreditCardUseCase", () => {
       createCreditCardUseCase(
         {
           name: "",
-          closureType: "FIXED",
-          fixedClosureDay: 25,
-          fixedClosurePreviousMonth: false,
+          closureDay: 25,
           dueDayOfMonth: 10,
-          closureNextMonth: false,
         },
         repo,
       ),
@@ -63,11 +55,8 @@ describe("createCreditCardUseCase", () => {
     await createCreditCardUseCase(
       {
         name: "Nubank",
-        closureType: "FIXED",
-        fixedClosureDay: 25,
-        fixedClosurePreviousMonth: false,
+        closureDay: 25,
         dueDayOfMonth: 10,
-        closureNextMonth: false,
         color: "#6b2fa8",
         loyaltyProgramId: "prog-1",
         pointsPerDollar: 1.5,

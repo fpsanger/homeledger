@@ -5,7 +5,7 @@ import { BulkAddClient } from "@/components/transactions/bulk-add/BulkAddClient"
 
 type Person = { id: string; name: string };
 type Category = { id: string; name: string; parentId: string | null };
-type CreditCard = { id: string; name: string; closureType: "FIXED" | "VARIABLE" };
+type CreditCard = { id: string; name: string; closureDay: number | null };
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
 

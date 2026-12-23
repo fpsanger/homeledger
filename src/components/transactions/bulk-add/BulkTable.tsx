@@ -6,14 +6,13 @@ import { Button } from "@/components/ui/button";
 import type { Category, Person } from "../types";
 import { BULK_ROW_COLUMNS, BULK_ROW_GRID, BulkAddRow, descriptionInputId } from "./BulkAddRow";
 import { ColumnHeaders } from "./RowField";
-import type { ClosureType } from "./types";
 import type { BulkRows } from "./useBulkRows";
 
 type Props = {
   bulk: BulkRows;
   people: Person[];
   categories: Category[];
-  cards: { id: string; name: string; closureType: ClosureType }[];
+  cards: { id: string; name: string; closureDay: number | null }[];
   disabled: boolean;
 };
 

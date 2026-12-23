@@ -16,11 +16,8 @@ const programs = [
 const card = {
   id: "card-1",
   name: "Nubank",
-  closureType: "FIXED" as const,
-  fixedClosureDay: 28,
-  fixedClosurePreviousMonth: false,
+  closureDay: 28,
   dueDayOfMonth: 5,
-  closureNextMonth: false,
   color: "#6b2fa8",
   loyaltyProgramId: "prog-1",
   pointsPerDollar: 1,
@@ -45,11 +42,21 @@ beforeEach(() => {
 });
 
 describe("CreditCardForm", () => {
-  it("asks for the closing day only on fixed-closure cards", () => {
+  it("has no closure rules, only optional days", () => {
     renderForm();
-    expect(screen.getByLabelText("Dia de fechamento")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Variável" }));
-    expect(screen.queryByLabelText("Dia de fechamento")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Variável" })).toBeNull();
+    expect(screen.queryByLabelText(/mês anterior|mês seguinte/)).toBeNull();
+    expect((screen.getByLabelText("Dia de fechamento") as HTMLInputElement).required).toBe(false);
+    expect((screen.getByLabelText("Dia de vencimento") as HTMLInputElement).required).toBe(false);
+  });
+
+  it("saves a card with only a name, without days", async () => {
+    const { onSaved } = renderForm();
+    fireEvent.change(screen.getByLabelText("Nome do cartão"), { target: { value: "XP" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(lastBody()).toMatchObject({ name: "XP", closureDay: null, dueDayOfMonth: null });
   });
 
   it("enables points per dollar only once a loyalty program is picked", () => {
@@ -74,11 +81,8 @@ describe("CreditCardForm", () => {
     expect((global.fetch as jest.Mock).mock.calls[0][0]).toBe("/api/credit-cards");
     expect(lastBody()).toEqual({
       name: "Itaú Azul",
-      closureType: "FIXED",
-      fixedClosureDay: 3,
-      fixedClosurePreviousMonth: false,
+      closureDay: 3,
       dueDayOfMonth: 10,
-      closureNextMonth: false,
       color: "#1d4f91",
       loyaltyProgramId: "prog-2",
       pointsPerDollar: 2.2,

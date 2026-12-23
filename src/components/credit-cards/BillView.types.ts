@@ -1,12 +1,7 @@
-import type { ClosureType } from "@/domain/entities/CreditCard";
-
-/** The card fields that decide when one of its bills closes and is due. */
+/** The card's informational closing and due days. */
 export type BillCardRules = {
-  closureType: ClosureType;
-  fixedClosureDay: number | null;
-  fixedClosurePreviousMonth: boolean;
-  closureNextMonth: boolean;
-  dueDayOfMonth: number;
+  closureDay: number | null;
+  dueDayOfMonth: number | null;
 };
 
 export type BillInstallmentItem = {
@@ -29,10 +24,7 @@ export type Category = { id: string; name: string; parentId: string | null };
 export type CreditCardFull = {
   id: string;
   name: string;
-  closureType: "FIXED" | "VARIABLE";
-  fixedClosureDay: number | null;
-  fixedClosurePreviousMonth: boolean;
-  closureNextMonth: boolean;
+  closureDay: number | null;
 };
 
 export type PurchaseRecord = {
@@ -60,7 +52,7 @@ export type RefundItem = {
 
 export type BillEntry = {
   card: { id: string; name: string } & BillCardRules;
-  dueDayOfMonth: number;
+  dueDayOfMonth: number | null;
   installments: BillInstallmentItem[];
   refunds: RefundItem[];
   total: number;

@@ -5,37 +5,24 @@ import {
   summarizeBills,
 } from "@/components/credit-cards/cardTiles";
 
-const fixed = {
-  closureType: "FIXED" as const,
-  fixedClosureDay: 8,
-  fixedClosurePreviousMonth: false,
-  closureNextMonth: false,
-  dueDayOfMonth: 5,
-};
-
 describe("closingLabel", () => {
-  it("names the closing day of a fixed card, zero-padded", () => {
-    expect(closingLabel(fixed)).toBe("dia 08");
+  it("names the closing day, zero-padded", () => {
+    expect(closingLabel({ closureDay: 8, dueDayOfMonth: 5 })).toBe("dia 08");
   });
 
-  it("says when a fixed card closes in the month before or after", () => {
-    expect(closingLabel({ ...fixed, fixedClosurePreviousMonth: true })).toBe(
-      "dia 08 do mês anterior",
-    );
-    expect(closingLabel({ ...fixed, closureNextMonth: true })).toBe("dia 08 do mês seguinte");
-  });
-
-  it("says the bill is picked per purchase for variable cards", () => {
-    expect(closingLabel({ ...fixed, closureType: "VARIABLE", fixedClosureDay: null })).toBe(
-      "escolhida na compra",
-    );
+  it("is null when the card has no closing day", () => {
+    expect(closingLabel({ closureDay: null, dueDayOfMonth: 5 })).toBeNull();
   });
 });
 
 describe("dueLabel", () => {
   it("names the due day, zero-padded", () => {
-    expect(dueLabel(fixed)).toBe("dia 05");
-    expect(dueLabel({ ...fixed, dueDayOfMonth: 20 })).toBe("dia 20");
+    expect(dueLabel({ closureDay: null, dueDayOfMonth: 5 })).toBe("dia 05");
+    expect(dueLabel({ closureDay: null, dueDayOfMonth: 20 })).toBe("dia 20");
+  });
+
+  it("is null when the card has no due day", () => {
+    expect(dueLabel({ closureDay: 8, dueDayOfMonth: null })).toBeNull();
   });
 });
 

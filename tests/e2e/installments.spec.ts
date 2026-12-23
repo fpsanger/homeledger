@@ -34,11 +34,6 @@ async function rowsForDescription(page: Page, description: string, expected = 1)
 }
 
 /**
- * "Fatura (mês)" is required when entering a card purchase and starts empty, so every test that
- * submits one must choose a bill. The current month keeps the purchase in the monthly view the
- * tests already search from.
- */
-/**
  * Sets the shell's "Visualizar como" filter ("Casa" or a person's name). It renders as
  * segmented buttons, or as a select when the household has many people; the visible copy
  * (sidebar on desktop, top bar below lg) is the one used.
@@ -61,10 +56,27 @@ async function chooseGlobalPerson(page: Page, name: string) {
   await page.waitForLoadState("networkidle");
 }
 
+/**
+ * "Fatura (mês)" comes suggested from the card's closing day (the fixture closes on the 10th), so
+ * it may point to next month. Tests pick the current month to keep the purchase in the monthly
+ * view they search from.
+ */
 async function pickBillingMonth(page: Page) {
   await page.locator("#u-billing-month").click();
+  await pickCurrentMonth(page);
+}
+
+/**
+ * Picks the current month in an open month picker. The picker opens on the suggested bill's year,
+ * which is next year for a purchase after the card's closing day in December, so go back a year
+ * when the current month is not on screen.
+ */
+async function pickCurrentMonth(page: Page) {
   const label = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  await page.getByRole("button", { name: label, exact: true }).click();
+  const month = page.getByRole("button", { name: label, exact: true });
+  await expect(page.getByRole("button", { name: "Ano anterior" })).toBeVisible();
+  if (!(await month.isVisible())) await page.getByRole("button", { name: "Ano anterior" }).click();
+  await month.click();
 }
 
 function fixtureName(

@@ -8,6 +8,7 @@ import { LoyaltyProgramCreateDialog } from "./LoyaltyProgramCreateDialog";
 import { AddProgramTile, LoyaltyProgramTile } from "./LoyaltyProgramTile";
 import { LoyaltySimulateDialog } from "./LoyaltySimulateDialog";
 import { LoyaltyTransferDialog } from "./LoyaltyTransferDialog";
+import { LoyaltyTransferTable } from "./LoyaltyTransferTable";
 import type { LoyaltyOverviewData } from "./loyaltyOverview.types";
 import { formatPoints, monthLabel } from "./loyaltyScreen";
 
@@ -101,6 +102,10 @@ export function LoyaltyPageClient({ overview, personId }: Props) {
             today={new Date()}
           />
         </div>
+      )}
+
+      {programs.length > 0 && (
+        <LoyaltyTransferTable transfers={overview.transfers} programs={programs} />
       )}
 
       <LoyaltyProgramCreateDialog

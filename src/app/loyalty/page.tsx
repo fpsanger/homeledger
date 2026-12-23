@@ -20,6 +20,7 @@ async function getOverview(personId: string): Promise<LoyaltyOverviewData> {
     cardAccrual: [],
     expiry: null,
     recent: [],
+    transfers: [],
   };
   if (!res.ok) return empty;
   const data = await res.json();

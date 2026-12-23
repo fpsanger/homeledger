@@ -7,7 +7,10 @@ import type {
   ILoyaltyTransactionRepository,
   LoyaltyTransactionRecord,
 } from "../../../domain/repositories/ILoyaltyTransactionRepository";
-import type { ILoyaltyTransferRepository } from "../../../domain/repositories/ILoyaltyTransferRepository";
+import type {
+  ILoyaltyTransferRepository,
+  LoyaltyTransferRecord,
+} from "../../../domain/repositories/ILoyaltyTransferRepository";
 import { computeLoyaltyFifo } from "../../../domain/services/LoyaltyFifo";
 import {
   estimateCardPoints,
@@ -52,6 +55,8 @@ export type LoyaltyOverview = {
   cardAccrual: LoyaltyCardAccrual[];
   expiry: { programId: string; date: Date; points: number } | null;
   recent: RecentRedemption[];
+  /** Every transfer between programs, newest first. */
+  transfers: LoyaltyTransferRecord[];
 };
 
 type Input = {
@@ -155,6 +160,9 @@ export async function getLoyaltyOverviewUseCase(
     programs: overviewPrograms,
     cardAccrual,
     expiry,
-    recent: recentRedemptions(allTransactions, scopedTransfers, RECENT_LIMIT),
+    recent: recentRedemptions(allTransactions, [], RECENT_LIMIT),
+    transfers: [...scopedTransfers].sort(
+      (a, b) => b.transferDate.getTime() - a.transferDate.getTime(),
+    ),
   };
 }

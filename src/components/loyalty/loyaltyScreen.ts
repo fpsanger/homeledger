@@ -72,3 +72,9 @@ export function pointsReceivedWithBonus(pointsSent: number, bonusPercent: number
   if (!(pointsSent > 0)) return 0;
   return Math.round(pointsSent * (1 + (bonusPercent > 0 ? bonusPercent : 0) / 100));
 }
+
+/** "80%": how much a transfer added on top of the points sent. */
+export function transferBonusPercent(pointsSent: number, pointsReceived: number): string {
+  if (pointsSent <= 0) return "0%";
+  return `${Math.round((pointsReceived / pointsSent - 1) * 100)}%`;
+}

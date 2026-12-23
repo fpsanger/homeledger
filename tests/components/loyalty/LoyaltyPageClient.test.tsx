@@ -78,6 +78,17 @@ const overview: LoyaltyOverviewData = {
       points: 20000,
     },
   ],
+  transfers: [
+    {
+      id: "t1",
+      fromProgramId: "livelo",
+      toProgramId: "smiles",
+      pointsSent: 20000,
+      pointsReceived: 36000,
+      transferDate: "2026-09-12T00:00:00.000Z",
+      description: "Promo setembro",
+    },
+  ],
 };
 
 describe("LoyaltyPageClient", () => {
@@ -116,7 +127,7 @@ describe("LoyaltyPageClient", () => {
 
   it("explains how to get estimates when no card is linked", () => {
     render(<LoyaltyPageClient overview={{ ...overview, cardAccrual: [], estimatedTotal: 0 }} />);
-    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Acúmulo por cartão" })).toBeNull();
     expect(screen.getByText(/Vincule um programa/)).toBeTruthy();
   });
 
@@ -131,5 +142,14 @@ describe("LoyaltyPageClient", () => {
     const summary = within(dialog).getByRole("region", { name: "Resumo" });
     expect(plain(summary)).toContain("Smiles depois0");
     expect(plain(summary)).toContain("Livelo depois216.995");
+  });
+
+  it("lists the transfer history with the bonus and the points received", () => {
+    render(<LoyaltyPageClient overview={overview} />);
+    const row = screen.getByRole("row", { name: /Livelo.*Smiles/ });
+    expect(plain(row)).toContain("20.000");
+    expect(plain(row)).toContain("80%");
+    expect(plain(row)).toContain("+ 36.000");
+    expect(plain(row)).toContain("Promo setembro");
   });
 });

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { LoyaltyOverviewData, OverviewProgram, OverviewRecent } from "./loyaltyOverview.types";
 import {
   daysUntil,
@@ -42,9 +41,7 @@ export function LoyaltyActivityAside({ expiry, recent, programs, today }: Props)
           Resgates são registrados na página de cada programa.
         </p>
         {recent.length === 0 && (
-          <p className="m-0 text-sm text-muted-foreground">
-            Nenhum resgate ou transferência ainda.
-          </p>
+          <p className="m-0 text-sm text-muted-foreground">Nenhum resgate registrado ainda.</p>
         )}
         {recent.map((item, index) => (
           <div
@@ -67,12 +64,6 @@ export function LoyaltyActivityAside({ expiry, recent, programs, today }: Props)
             </span>
           </div>
         ))}
-        <Link
-          href="/loyalty/transfers"
-          className="text-[13px] text-muted-foreground hover:text-foreground"
-        >
-          Ver todas as transferências →
-        </Link>
       </section>
     </aside>
   );

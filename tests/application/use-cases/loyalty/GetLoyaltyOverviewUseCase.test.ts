@@ -153,10 +153,16 @@ describe("getLoyaltyOverviewUseCase", () => {
     });
   });
 
-  it("lists recent redemptions and transfers", async () => {
+  it("lists recent redemptions only, since transfers have their own history", async () => {
     const overview = await getLoyaltyOverviewUseCase(input, setup());
 
-    expect(overview.recent.map((r) => r.id)).toEqual(["t1", "s2"]);
+    expect(overview.recent.map((r) => r.id)).toEqual(["s2"]);
+  });
+
+  it("returns the transfer history, newest first", async () => {
+    const overview = await getLoyaltyOverviewUseCase(input, setup());
+
+    expect(overview.transfers.map((t) => t.id)).toEqual(["t1"]);
   });
 
   it("scopes transactions and transfers to the selected person", async () => {
@@ -168,6 +174,7 @@ describe("getLoyaltyOverviewUseCase", () => {
       "bia",
     );
     expect(overview.recent.map((r) => r.id)).toEqual(["s2"]);
+    expect(overview.transfers).toEqual([]);
     expect(overview.cardAccrual[0].spendBrl).toBe(0);
   });
 });

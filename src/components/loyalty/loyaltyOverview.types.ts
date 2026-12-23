@@ -41,6 +41,16 @@ export type OverviewRecent =
       points: number;
     };
 
+export type OverviewTransfer = {
+  id: string;
+  fromProgramId: string;
+  toProgramId: string;
+  pointsSent: number;
+  pointsReceived: number;
+  transferDate: string;
+  description: string | null;
+};
+
 export type LoyaltyOverviewData = {
   year: number;
   month: number;
@@ -50,4 +60,5 @@ export type LoyaltyOverviewData = {
   cardAccrual: OverviewCardAccrual[];
   expiry: { programId: string; date: string; points: number } | null;
   recent: OverviewRecent[];
+  transfers: OverviewTransfer[];
 };

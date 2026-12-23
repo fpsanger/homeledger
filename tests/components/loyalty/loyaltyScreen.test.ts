@@ -7,6 +7,7 @@ import {
   pointsUnit,
   quickTransferAmounts,
   shortMonthLabel,
+  transferBonusPercent,
 } from "@/components/loyalty/loyaltyScreen";
 
 const plain = (s: string) => s.replace(/\u00a0/g, " ");
@@ -45,5 +46,11 @@ describe("loyaltyScreen", () => {
     expect(pointsReceivedWithBonus(20000, 80)).toBe(36000);
     expect(pointsReceivedWithBonus(20000, 0)).toBe(20000);
     expect(pointsReceivedWithBonus(0, 80)).toBe(0);
+  });
+
+  it("derives the bonus percent of a transfer", () => {
+    expect(transferBonusPercent(20000, 36000)).toBe("80%");
+    expect(transferBonusPercent(10000, 10000)).toBe("0%");
+    expect(transferBonusPercent(0, 100)).toBe("0%");
   });
 });

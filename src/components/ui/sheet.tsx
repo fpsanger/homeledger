@@ -34,7 +34,7 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
             className,
           )}
         >
-          <div className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex items-center gap-3 border-b border-border pb-4 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6 sm:py-5">
             <Dialog.Title className="m-0 flex-1 text-lg font-semibold tracking-tight">
               {title}
             </Dialog.Title>
@@ -45,7 +45,7 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
               <X className="h-4 w-4" aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <div className="flex flex-1 flex-col overflow-y-auto px-5 py-5 sm:px-6 [&:has([data-sheet-footer])]:pb-0">
+          <div className="flex flex-1 flex-col overflow-y-auto pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-5 [&:has([data-sheet-footer])]:pb-0">
             {children}
           </div>
         </Dialog.Popup>
@@ -54,12 +54,22 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
   );
 }
 
+/**
+ * Classes shared by `SheetFooter` and `DialogFooter`: pinned to the bottom, clear of the home
+ * indicator in the installed PWA, with tall full-width buttons on phones (prototype: 52px).
+ */
+export const STICKY_FOOTER_CLASSES =
+  "sticky bottom-0 mt-auto flex flex-wrap items-center gap-2.5 border-t border-border bg-card pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(0_0_0/0.18)] max-sm:[&_button]:h-12 max-sm:[&_button]:rounded-xl max-sm:[&_button]:text-[15px] sm:pb-4";
+
 /** Actions pinned to the bottom of a Sheet while its content scrolls. */
 export function SheetFooter({ children }: { children: React.ReactNode }) {
   return (
     <div
       data-sheet-footer
-      className="sticky bottom-0 -mx-5 mt-auto flex flex-wrap items-center gap-2.5 border-t border-border bg-card px-5 py-4 sm:-mx-6 sm:px-6"
+      className={cn(
+        STICKY_FOOTER_CLASSES,
+        "-ml-[max(1.25rem,env(safe-area-inset-left))] -mr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:-mx-6 sm:px-6",
+      )}
     >
       {children}
     </div>

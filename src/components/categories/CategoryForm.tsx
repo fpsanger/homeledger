@@ -88,12 +88,16 @@ export function CategoryForm({ categories, defaultParentId, onSuccess, onCancel 
             variant="outline"
             onClick={onCancel}
             disabled={loading}
-            className="ml-auto"
+            className="hidden sm:ml-auto sm:inline-flex"
           >
             Cancelar
           </Button>
         )}
-        <Button type="submit" disabled={loading} className={onCancel ? undefined : "ml-auto"}>
+        <Button
+          type="submit"
+          disabled={loading}
+          className={onCancel ? "flex-1 sm:flex-none" : "flex-1 sm:ml-auto sm:flex-none"}
+        >
           {loading ? "Adicionando…" : "Adicionar categoria"}
         </Button>
       </SheetFooter>

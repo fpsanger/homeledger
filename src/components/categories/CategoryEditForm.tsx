@@ -220,10 +220,16 @@ export function CategoryEditForm({ category, categories, onClose, onAddChild, on
         >
           Excluir
         </button>
-        <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onClose}
+          disabled={saving}
+          className="hidden sm:inline-flex"
+        >
           Cancelar
         </Button>
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" disabled={saving} className="flex-1 sm:flex-none">
           {saving ? "Salvando…" : "Salvar"}
         </Button>
       </SheetFooter>

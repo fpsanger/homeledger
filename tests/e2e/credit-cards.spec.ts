@@ -40,7 +40,9 @@ test.describe("cartões de crédito", () => {
     await page.locator("#cc-name").fill(name);
     await page.locator("#cc-closure-day").fill("10");
     await page.locator("#cc-due-day").fill("20");
-    await page.getByLabel("Azul").check();
+    // The radio is visually hidden (sr-only) behind its swatch; click the swatch like a user.
+    await page.getByTitle("Azul").click();
+    await expect(page.getByLabel("Azul")).toBeChecked();
 
     await page.getByRole("button", { name: "Salvar" }).click();
 

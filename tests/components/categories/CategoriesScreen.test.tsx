@@ -19,11 +19,14 @@ const categories = [
   { id: "mercado", name: "Supermercado", parentId: "food", level: 1, createdAt: at },
   { id: "home", name: "Moradia", parentId: null, level: 0, monthlyBudget: null, createdAt: at },
   { id: "luz", name: "Energia Elétrica", parentId: "home", level: 1, createdAt: at },
+  { id: "receitas", name: "Receitas", parentId: null, level: 0, createdAt: at },
+  { id: "salario", name: "Salário", parentId: "receitas", level: 1, createdAt: at },
 ];
 const entries = {
   transactions: [
     { type: "EXPENSE", amount: 1200, categoryId: "mercado" },
     { type: "EXPENSE", amount: 300, categoryId: "luz" },
+    { type: "INCOME", amount: 9000, categoryId: "salario" },
   ],
   installments: [],
 };
@@ -145,5 +148,12 @@ describe("CategoriesScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Supermercado" }));
     const panel = await screen.findByRole("dialog", { name: "Editar · Supermercado" });
     expect(within(panel).queryByLabelText(/Orçamento mensal/)).not.toBeInTheDocument();
+  });
+
+  it("shows the income of each subcategory of an income group", () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: "Expandir Receitas" }));
+    const row = screen.getByRole("button", { name: "Salário" }).closest("tr") as HTMLElement;
+    expect(within(row).getByText(/\+R\$\s9\.000,00/)).toBeInTheDocument();
   });
 });

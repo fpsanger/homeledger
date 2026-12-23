@@ -15,6 +15,15 @@ type Props = {
   onToggle: (id: string) => void;
 };
 
+/** The month's spending, or what came in (green, "+") for a category with income and no spending. */
+function MonthAmount({ row }: { row: { spent: number; received: number } }) {
+  const { brl } = useMoney();
+  if (row.spent === 0 && row.received > 0) {
+    return <span className="text-income">+{brl(row.received)}</span>;
+  }
+  return <>{brl(row.spent)}</>;
+}
+
 function UsageBar({ group }: { group: CategoryGroupRow }) {
   if (group.budget === null) return null;
   const width = group.usagePct === null ? 100 : Math.min(group.usagePct, 100);
@@ -113,11 +122,7 @@ export function CategoryBudgetTable({
                       </div>
                     </th>
                     <td className="text-right font-semibold tabular-nums whitespace-nowrap">
-                      {group.spent === 0 && group.received > 0 ? (
-                        <span className="text-income">+{brl(group.received)}</span>
-                      ) : (
-                        brl(group.spent)
-                      )}
+                      <MonthAmount row={group} />
                     </td>
                     <td className="text-right tabular-nums whitespace-nowrap text-muted-foreground">
                       {group.budget === null ? "—" : brl(group.budget)}
@@ -149,7 +154,7 @@ export function CategoryBudgetTable({
                           </button>
                         </th>
                         <td className="text-right tabular-nums whitespace-nowrap text-muted-foreground">
-                          {brl(child.spent)}
+                          <MonthAmount row={child} />
                         </td>
                         <td colSpan={3} />
                       </tr>

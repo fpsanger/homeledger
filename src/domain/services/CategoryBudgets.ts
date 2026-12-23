@@ -9,7 +9,7 @@ type CategoryInput = {
 type TransactionInput = { type: string; amount: number; categoryId?: string | null };
 type InstallmentInput = { amount: number; categoryId?: string | null };
 
-export type CategoryLeafRow = { id: string; name: string; spent: number };
+export type CategoryLeafRow = { id: string; name: string; spent: number; received: number };
 
 export type CategoryGroupRow = {
   id: string;
@@ -71,12 +71,16 @@ export function buildCategoryGroups({ categories, transactions, installments }: 
     .filter((c) => c.parentId === null)
     .map((group): CategoryGroupRow => {
       const children = (childrenOf.get(group.id) ?? [])
-        .map((c) => ({
-          id: c.id,
-          name: c.name,
-          spent: sumOver(descendantIds(c.id, categories), spentBy),
-        }))
-        .sort((a, b) => b.spent - a.spent || byNamePtBr(a, b));
+        .map((c) => {
+          const ids = descendantIds(c.id, categories);
+          return {
+            id: c.id,
+            name: c.name,
+            spent: sumOver(ids, spentBy),
+            received: sumOver(ids, receivedBy),
+          };
+        })
+        .sort((a, b) => b.spent - a.spent || b.received - a.received || byNamePtBr(a, b));
       const ids = descendantIds(group.id, categories);
       const spent = sumOver(ids, spentBy);
       const received = sumOver(ids, receivedBy);

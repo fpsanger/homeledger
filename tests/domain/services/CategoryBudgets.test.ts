@@ -98,6 +98,27 @@ describe("buildCategoryGroups", () => {
     expect(group.received).toBe(5);
     expect(group.usagePct).toBe(130);
     expect(group.overBudget).toBe(true);
-    expect(group.children).toEqual([{ id: "viagem", name: "Viagem", spent: 130 }]);
+    expect(group.children).toEqual([{ id: "viagem", name: "Viagem", spent: 130, received: 5 }]);
+  });
+
+  it("shows each subcategory's income, so they add up to the group's", () => {
+    const receitas = result.groups.find((g) => g.name === "Receitas");
+    expect(receitas?.children).toEqual([{ id: "salario", name: "Salário", spent: 0, received: 9000 }]);
+  });
+
+  it("orders income subcategories by what they received", () => {
+    const income = buildCategoryGroups({
+      categories: [
+        { id: "r", name: "Receitas", parentId: null },
+        { id: "a", name: "Aluguel", parentId: "r" },
+        { id: "s", name: "Salário", parentId: "r" },
+      ],
+      transactions: [
+        { type: "INCOME", amount: 100, categoryId: "a" },
+        { type: "INCOME", amount: 900, categoryId: "s" },
+      ],
+      installments: [],
+    });
+    expect(income.groups[0].children.map((c) => c.name)).toEqual(["Salário", "Aluguel"]);
   });
 });

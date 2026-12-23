@@ -2,7 +2,7 @@
 
 import { Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PageSizeSelector } from "@/components/ui/page-size-selector";
+import { TablePagination } from "@/components/ui/table-pagination";
 import type { LedgerSortDir, LedgerSortKey } from "../ledgerRows";
 import { LedgerListMobile } from "./LedgerListMobile";
 import { LedgerTableDesktop } from "./LedgerTableDesktop";
@@ -47,43 +47,6 @@ function EmptyState({ filtered, onClear }: { filtered: boolean; onClear: () => v
   );
 }
 
-function Pagination({
-  page,
-  totalPages,
-  setPage,
-  pageSize,
-  setPageSize,
-}: Pick<Props, "page" | "totalPages" | "setPage" | "pageSize" | "setPageSize">) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <PageSizeSelector value={pageSize} onChange={setPageSize} />
-      {totalPages > 1 && (
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === 0}
-            onClick={() => setPage(page - 1)}
-          >
-            ← Anterior
-          </Button>
-          <span className="text-sm text-muted-foreground tabular-nums">
-            {page + 1} / {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page + 1 >= totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            Próximo →
-          </Button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 /** The Transações list: one card on desktop, a sort strip plus a card of rows on phones. */
 export function LedgerList(props: Props) {
   const { totalCount, filteredCount, onClearFilters, sortKey, sortDir } = props;
@@ -107,7 +70,7 @@ export function LedgerList(props: Props) {
       <section className="flex flex-col gap-1.5 lg:hidden">
         <LedgerListMobile {...props} />
       </section>
-      <Pagination {...props} />
+      <TablePagination {...props} />
     </div>
   );
 }

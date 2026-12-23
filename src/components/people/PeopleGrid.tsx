@@ -4,13 +4,18 @@ import { Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { YearNav } from "@/components/dashboard/YearNav";
 import { MonthNav } from "@/components/monthly-view/MonthNav";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { PersonCreateDialog } from "./PersonCreateDialog";
 import { PersonSummaryCard } from "./PersonSummaryCard";
 import type { PersonSummary, SpendingSummary } from "./personSummaries";
 import { WebhookTokenDialog } from "./WebhookTokenDialog";
 
+export type PeoplePeriod = "month" | "year";
+
 type Props = {
+  period: PeoplePeriod;
   year: number;
   month: number;
   household: SpendingSummary;
@@ -25,12 +30,30 @@ function sinceLabel(createdAt: string): string {
   return `Desde ${monthShort.format(date)} ${date.getUTCFullYear()}`;
 }
 
-/** The Pessoas screen: header with month nav, the household card, then one card per person. */
-export function PeopleGrid({ year, month, household, people }: Props) {
+const PERIOD_OPTIONS: { value: PeoplePeriod; label: string }[] = [
+  { value: "month", label: "Mês" },
+  { value: "year", label: "Ano" },
+];
+
+/**
+ * The Pessoas screen: header with the period (a month or a whole year) and its nav, the
+ * household card, then one card per person.
+ */
+export function PeopleGrid({ period, year, month, household, people }: Props) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [issued, setIssued] = useState<{ personName: string; token: string } | null>(null);
-  const monthName = monthLong.format(new Date(Date.UTC(year, month - 1, 1)));
+  const periodLabel =
+    period === "year" ? String(year) : monthLong.format(new Date(Date.UTC(year, month - 1, 1)));
+
+  function changePeriod(next: PeoplePeriod) {
+    if (next === period) return;
+    const params = new URLSearchParams(window.location.search);
+    if (next === "year") params.set("period", "year");
+    else params.delete("period");
+    const query = params.toString();
+    router.push(query ? `/people?${query}` : "/people", { scroll: false });
+  }
 
   async function handleIssueToken(person: PersonSummary) {
     const res = await fetch(`/api/people/${person.id}/webhook-token`, { method: "POST" });
@@ -67,8 +90,19 @@ export function PeopleGrid({ year, month, household, people }: Props) {
             Casa · {people.length} {people.length === 1 ? "pessoa" : "pessoas"}
           </p>
         </div>
-        <div className="order-last w-full sm:order-none sm:w-auto">
-          <MonthNav year={year} month={month} basePath="/people" />
+        <div className="order-last flex w-full flex-wrap items-center gap-3 sm:order-none sm:w-auto">
+          <SegmentedControl
+            label="Período"
+            options={PERIOD_OPTIONS}
+            value={period}
+            onChange={changePeriod}
+            className="w-[136px]"
+          />
+          {period === "year" ? (
+            <YearNav year={year} basePath="/people" yearParams={["year"]} />
+          ) : (
+            <MonthNav year={year} month={month} basePath="/people" />
+          )}
         </div>
         <button
           type="button"
@@ -89,7 +123,7 @@ export function PeopleGrid({ year, month, household, people }: Props) {
           <PersonSummaryCard
             name="Casa"
             subtitle="Despesas da casa"
-            monthName={monthName}
+            periodLabel={periodLabel}
             summary={household}
             showShare={false}
           />
@@ -98,7 +132,7 @@ export function PeopleGrid({ year, month, household, people }: Props) {
               key={person.id}
               name={person.name}
               subtitle={sinceLabel(person.createdAt)}
-              monthName={monthName}
+              periodLabel={periodLabel}
               summary={person}
               showShare
               actions={[

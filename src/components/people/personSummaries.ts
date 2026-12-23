@@ -2,14 +2,14 @@ import { categoryLabeler } from "@/components/dashboard/monthData";
 import { PAYMENT_LABELS } from "@/components/monthly-view/transactionTableFilters";
 
 type PersonInput = { id: string; name: string; createdAt: string };
-type MonthTransaction = {
+export type MonthTransaction = {
   type: string;
   amount: number;
   personId: string;
   categoryId?: string | null;
   paymentMethod?: string | null;
 };
-type MonthInstallment = {
+export type MonthInstallment = {
   amount: number;
   personId: string;
   categoryId?: string | null;

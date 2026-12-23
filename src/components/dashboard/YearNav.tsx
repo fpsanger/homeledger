@@ -6,19 +6,29 @@ import { useTransition } from "react";
 
 type Props = {
   year: number;
+  basePath?: string;
+  /**
+   * Params set to the new year. The dashboard keeps `annualYear` and `monthYear` equal, so
+   * "Gastos mensais" never shows another year.
+   */
+  yearParams?: string[];
 };
 
-export function YearNav({ year }: Props) {
+const DASHBOARD_YEAR_PARAMS = ["annualYear", "monthYear"];
+
+export function YearNav({
+  year,
+  basePath = "/dashboard",
+  yearParams = DASHBOARD_YEAR_PARAMS,
+}: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   function navigate(newYear: number) {
     const params = new URLSearchParams(window.location.search);
-    params.set("annualYear", String(newYear));
-    // The month section follows the year, so "Gastos mensais" never shows another year.
-    params.set("monthYear", String(newYear));
+    for (const key of yearParams) params.set(key, String(newYear));
     startTransition(() => {
-      router.push(`/dashboard?${params.toString()}`, { scroll: false });
+      router.push(`${basePath}?${params.toString()}`, { scroll: false });
     });
   }
 

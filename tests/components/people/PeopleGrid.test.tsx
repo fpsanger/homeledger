@@ -7,7 +7,8 @@ import { PeopleGrid } from "@/components/people/PeopleGrid";
 
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 const refresh = jest.fn();
-jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: jest.fn() }) }));
+const push = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push }) }));
 
 const household = {
   spent: 400,
@@ -37,7 +38,9 @@ const people = [
 ];
 
 function renderGrid() {
-  return render(<PeopleGrid year={2026} month={12} household={household} people={people} />);
+  return render(
+    <PeopleGrid period="month" year={2026} month={12} household={household} people={people} />,
+  );
 }
 
 beforeEach(() => {
@@ -105,8 +108,45 @@ describe("PeopleGrid", () => {
   });
 
   it("shows the empty state when there are no people", () => {
-    render(<PeopleGrid year={2026} month={12} household={household} people={[]} />);
+    render(<PeopleGrid period="month" year={2026} month={12} household={household} people={[]} />);
     expect(screen.getByText("Nenhuma pessoa cadastrada")).toBeInTheDocument();
     expect(screen.queryAllByRole("article")).toHaveLength(0);
+  });
+
+  it("switches to the year view, keeping the year", () => {
+    window.history.pushState({}, "", "/people?year=2026&month=12");
+    renderGrid();
+    expect(screen.getByRole("button", { name: "Mês" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Ano" }));
+    expect(push).toHaveBeenCalledWith("/people?year=2026&month=12&period=year", { scroll: false });
+  });
+
+  it("shows the year's spending with a year nav in the year view", () => {
+    render(
+      <PeopleGrid period="year" year={2026} month={12} household={household} people={people} />,
+    );
+    expect(screen.getByRole("button", { name: "Ano" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Ano anterior" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mês anterior" })).not.toBeInTheDocument();
+    expect(screen.getAllByText("Gasto em 2026")).toHaveLength(3);
+  });
+
+  it("goes back to the month view without the period param", () => {
+    window.history.pushState({}, "", "/people?year=2025&period=year");
+    render(
+      <PeopleGrid period="year" year={2025} month={12} household={household} people={people} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mês" }));
+    expect(push).toHaveBeenCalledWith("/people?year=2025", { scroll: false });
+  });
+
+  it("gives truncated text a title with the full value", () => {
+    renderGrid();
+    const felipe = within(screen.getAllByRole("article")[1]);
+    expect(felipe.getByText("Nubank · Débito")).toHaveAttribute("title", "Nubank · Débito");
+    expect(felipe.getByText("Transporte")).toHaveAttribute("title", "Transporte");
+    expect(felipe.getByRole("heading", { name: "Felipe" })).toHaveAttribute("title", "Felipe");
+    const ana = within(screen.getAllByRole("article")[2]);
+    for (const dash of ana.getAllByText("—")) expect(dash).not.toHaveAttribute("title");
   });
 });

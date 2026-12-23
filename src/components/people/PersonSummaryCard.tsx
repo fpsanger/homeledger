@@ -9,7 +9,8 @@ import type { SpendingSummary } from "./personSummaries";
 type Props = {
   name: string;
   subtitle: string;
-  monthName: string;
+  /** What "Gasto em …" names: the month ("dezembro") or the year ("2026"). */
+  periodLabel: string;
   summary: SpendingSummary;
   /** The share bar is left out of the household card, which is always the whole. */
   showShare: boolean;
@@ -26,11 +27,11 @@ export function initials(name: string): string {
   return letters.toUpperCase();
 }
 
-/** One card on the Pessoas grid: who it is, what they spent this month and how. */
+/** One card on the Pessoas grid: who it is, what they spent in the period and how. */
 export function PersonSummaryCard({
   name,
   subtitle,
-  monthName,
+  periodLabel,
   summary,
   showShare,
   actions,
@@ -51,10 +52,12 @@ export function PersonSummaryCard({
           {initials(name)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <h2 id={titleId} className="m-0 truncate text-base font-semibold">
+          <h2 id={titleId} title={name} className="m-0 truncate text-base font-semibold">
             {name}
           </h2>
-          <span className="truncate text-[13px] text-muted-foreground">{subtitle}</span>
+          <span title={subtitle} className="truncate text-[13px] text-muted-foreground">
+            {subtitle}
+          </span>
         </span>
         {actions && actions.length > 0 && (
           <DropdownMenu
@@ -74,7 +77,7 @@ export function PersonSummaryCard({
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="text-[13px] text-muted-foreground">Gasto em {monthName}</span>
+        <span className="text-[13px] text-muted-foreground">Gasto em {periodLabel}</span>
         <span className="text-2xl font-semibold tabular-nums tracking-tight">
           {brl(summary.spent)}
         </span>
@@ -100,13 +103,24 @@ export function PersonSummaryCard({
       )}
 
       <dl className="m-0 mt-auto grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-border pt-3.5 text-sm">
-        <dt className="text-muted-foreground">Maior categoria</dt>
-        <dd className="m-0 truncate text-right font-medium">{summary.topCategory ?? "—"}</dd>
-        <dt className="text-muted-foreground">Pagamentos</dt>
-        <dd className="m-0 truncate text-right font-medium">
-          {summary.payments.length > 0 ? summary.payments.join(" · ") : "—"}
-        </dd>
+        <Detail term="Maior categoria" value={summary.topCategory} />
+        <Detail
+          term="Pagamentos"
+          value={summary.payments.length > 0 ? summary.payments.join(" · ") : null}
+        />
       </dl>
     </article>
+  );
+}
+
+/** One line of the card's details; long values are cut and keep the whole text as a tooltip. */
+function Detail({ term, value }: { term: string; value: string | null }) {
+  return (
+    <>
+      <dt className="text-muted-foreground">{term}</dt>
+      <dd title={value ?? undefined} className="m-0 truncate text-right font-medium">
+        {value ?? "—"}
+      </dd>
+    </>
   );
 }

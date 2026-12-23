@@ -15,7 +15,6 @@ test.describe("cartões de crédito", () => {
       page.getByRole("heading", { name: "Cartões", exact: true, level: 1 }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "+ Novo cartão" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Adicionar cartão" })).toBeVisible();
   });
 
   test("novo cartão sheet opens and closes", async ({ page }) => {

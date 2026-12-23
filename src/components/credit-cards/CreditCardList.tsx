@@ -96,7 +96,7 @@ export function CreditCardList({ initialCards, loyaltyPrograms, personId }: Prop
             onDelete={() => handleDelete(card.id)}
           />
         ))}
-        <AddCardTile onClick={() => setFormOpen(true)} />
+        {cards.length === 0 && <AddCardTile onClick={() => setFormOpen(true)} />}
       </div>
 
       <Sheet

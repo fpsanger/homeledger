@@ -92,7 +92,14 @@ describe("CreditCardList", () => {
     await waitFor(() => expect(screen.queryByRole("article", { name: "Nubank" })).toBeNull());
   });
 
-  it("opens the new card sheet from the add tile", async () => {
+  it("adds a card only from the header when cards exist", async () => {
+    renderList();
+    expect(screen.queryByRole("button", { name: "Adicionar cartão" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "+ Novo cartão" }));
+    expect(await screen.findByRole("heading", { name: "Novo cartão" })).toBeTruthy();
+  });
+
+  it("shows the add tile as the empty state", async () => {
     renderList([]);
     expect(screen.getByText("Nenhum cartão cadastrado.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Adicionar cartão" }));

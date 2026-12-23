@@ -1,8 +1,8 @@
 import { PeopleGrid, type PeoplePeriod } from "@/components/people/PeopleGrid";
 import {
   buildPersonSummaries,
-  type MonthInstallment,
-  type MonthTransaction,
+  combineMonthViews,
+  type MonthView,
 } from "@/components/people/personSummaries";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
@@ -15,8 +15,6 @@ async function getList<T>(path: string, key: string): Promise<T[]> {
 }
 
 type SearchParams = { year?: string; month?: string; period?: string };
-
-type MonthView = { transactions: MonthTransaction[]; installments: MonthInstallment[] };
 
 /** The year and month on show: each param when valid, else today's (a year view has no month). */
 function resolvePeriodDate(searchParams: SearchParams, now: Date) {
@@ -40,16 +38,12 @@ async function getMonthView(year: number, month: number): Promise<MonthView | nu
 }
 
 /**
- * The period's expenses. A year is its twelve months put together, so recurring entries and
- * installments count exactly as they do month by month.
+ * The period's entries, or null when a month failed to load. A year is its twelve months put
+ * together, so recurring entries and installments count exactly as they do month by month.
  */
 async function getPeriodView(period: PeoplePeriod, year: number, month: number) {
   const months = period === "year" ? Array.from({ length: 12 }, (_, i) => i + 1) : [month];
-  const views = await Promise.all(months.map((m) => getMonthView(year, m)));
-  return {
-    transactions: views.flatMap((v) => v?.transactions ?? []),
-    installments: views.flatMap((v) => v?.installments ?? []),
-  };
+  return combineMonthViews(await Promise.all(months.map((m) => getMonthView(year, m))));
 }
 
 export default async function PeoplePage({ searchParams }: { searchParams: SearchParams }) {
@@ -63,7 +57,13 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
     getPeriodView(period, year, month),
   ]);
 
-  const summaries = buildPersonSummaries({ people, ...view, categories, cards });
+  const summaries = buildPersonSummaries({
+    people,
+    transactions: view?.transactions ?? [],
+    installments: view?.installments ?? [],
+    categories,
+    cards,
+  });
 
   return (
     <PeopleGrid
@@ -72,6 +72,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
       month={month}
       household={summaries.household}
       people={summaries.people}
+      spendingUnavailable={view === null}
     />
   );
 }

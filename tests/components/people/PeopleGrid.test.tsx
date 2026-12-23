@@ -149,4 +149,31 @@ describe("PeopleGrid", () => {
     const ana = within(screen.getAllByRole("article")[2]);
     for (const dash of ana.getAllByText("—")) expect(dash).not.toHaveAttribute("title");
   });
+
+  it("marks the spending unavailable instead of showing figures when a read failed", () => {
+    render(
+      <PeopleGrid
+        period="year"
+        year={2026}
+        month={12}
+        household={household}
+        people={people}
+        spendingUnavailable
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar os gastos de 2026.",
+    );
+    expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeInTheDocument();
+    const cards = screen.getAllByRole("article");
+    expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      expect(within(card).getByText("Gastos indisponíveis")).toBeInTheDocument();
+      expect(within(card).queryByText(/R\$/)).not.toBeInTheDocument();
+      expect(within(card).queryByRole("progressbar")).not.toBeInTheDocument();
+      expect(within(card).queryByText("Maior categoria")).not.toBeInTheDocument();
+    }
+    // The person actions stay usable.
+    expect(screen.getByRole("button", { name: "Ações de Felipe" })).toBeInTheDocument();
+  });
 });

@@ -11,7 +11,8 @@ type Props = {
   subtitle: string;
   /** What "Gasto em …" names: the month ("dezembro") or the year ("2026"). */
   periodLabel: string;
-  summary: SpendingSummary;
+  /** Null when the period's spending could not be loaded. */
+  summary: SpendingSummary | null;
   /** The share bar is left out of the household card, which is always the whole. */
   showShare: boolean;
   /** Card menu entries; none for the household card. */
@@ -37,8 +38,6 @@ export function PersonSummaryCard({
   actions,
 }: Props) {
   const titleId = useId();
-  const { brl } = useMoney();
-  const share = Math.min(100, Math.max(0, summary.sharePct));
   return (
     <article
       aria-labelledby={titleId}
@@ -76,6 +75,43 @@ export function PersonSummaryCard({
         )}
       </div>
 
+      {summary ? (
+        <Spending name={name} periodLabel={periodLabel} summary={summary} showShare={showShare} />
+      ) : (
+        <p className="m-0 text-[13px] text-muted-foreground">Gastos indisponíveis</p>
+      )}
+    </article>
+  );
+}
+
+/** One line of the card's details; long values are cut and keep the whole text as a tooltip. */
+function Detail({ term, value }: { term: string; value: string | null }) {
+  return (
+    <>
+      <dt className="text-muted-foreground">{term}</dt>
+      <dd title={value ?? undefined} className="m-0 truncate text-right font-medium">
+        {value ?? "—"}
+      </dd>
+    </>
+  );
+}
+
+/** The period's figures: amount spent, share of the household and the details. */
+function Spending({
+  name,
+  periodLabel,
+  summary,
+  showShare,
+}: {
+  name: string;
+  periodLabel: string;
+  summary: SpendingSummary;
+  showShare: boolean;
+}) {
+  const { brl } = useMoney();
+  const share = Math.min(100, Math.max(0, summary.sharePct));
+  return (
+    <>
       <div className="flex flex-col gap-1">
         <span className="text-[13px] text-muted-foreground">Gasto em {periodLabel}</span>
         <span className="text-2xl font-semibold tabular-nums tracking-tight">
@@ -109,18 +145,6 @@ export function PersonSummaryCard({
           value={summary.payments.length > 0 ? summary.payments.join(" · ") : null}
         />
       </dl>
-    </article>
-  );
-}
-
-/** One line of the card's details; long values are cut and keep the whole text as a tooltip. */
-function Detail({ term, value }: { term: string; value: string | null }) {
-  return (
-    <>
-      <dt className="text-muted-foreground">{term}</dt>
-      <dd title={value ?? undefined} className="m-0 truncate text-right font-medium">
-        {value ?? "—"}
-      </dd>
     </>
   );
 }

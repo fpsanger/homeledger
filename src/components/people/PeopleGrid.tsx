@@ -4,6 +4,7 @@ import { Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { RetryButton } from "@/components/dashboard/RetryButton";
 import { YearNav } from "@/components/dashboard/YearNav";
 import { MonthNav } from "@/components/monthly-view/MonthNav";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -20,6 +21,8 @@ type Props = {
   month: number;
   household: SpendingSummary;
   people: PersonSummary[];
+  /** A read failed: the cards show no figures rather than a partial sum. */
+  spendingUnavailable?: boolean;
 };
 
 const monthLong = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
@@ -39,12 +42,20 @@ const PERIOD_OPTIONS: { value: PeoplePeriod; label: string }[] = [
  * The Pessoas screen: header with the period (a month or a whole year) and its nav, the
  * household card, then one card per person.
  */
-export function PeopleGrid({ period, year, month, household, people }: Props) {
+export function PeopleGrid({
+  period,
+  year,
+  month,
+  household,
+  people,
+  spendingUnavailable = false,
+}: Props) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [issued, setIssued] = useState<{ personName: string; token: string } | null>(null);
-  const periodLabel =
-    period === "year" ? String(year) : monthLong.format(new Date(Date.UTC(year, month - 1, 1)));
+  const monthName = monthLong.format(new Date(Date.UTC(year, month - 1, 1)));
+  const periodLabel = period === "year" ? String(year) : monthName;
+  const periodName = period === "year" ? String(year) : `${monthName} de ${year}`;
 
   function changePeriod(next: PeoplePeriod) {
     if (next === period) return;
@@ -113,6 +124,18 @@ export function PeopleGrid({ period, year, month, household, people }: Props) {
         </button>
       </header>
 
+      {spendingUnavailable && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4"
+        >
+          <p className="text-sm text-muted-foreground">
+            Não foi possível carregar os gastos de {periodName}.
+          </p>
+          <RetryButton />
+        </div>
+      )}
+
       {people.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 py-10 text-muted-foreground">
           <Users className="h-8 w-8 opacity-30" aria-hidden="true" />
@@ -124,7 +147,7 @@ export function PeopleGrid({ period, year, month, household, people }: Props) {
             name="Casa"
             subtitle="Despesas da casa"
             periodLabel={periodLabel}
-            summary={household}
+            summary={spendingUnavailable ? null : household}
             showShare={false}
           />
           {people.map((person) => (
@@ -133,7 +156,7 @@ export function PeopleGrid({ period, year, month, household, people }: Props) {
               name={person.name}
               subtitle={sinceLabel(person.createdAt)}
               periodLabel={periodLabel}
-              summary={person}
+              summary={spendingUnavailable ? null : person}
               showShare
               actions={[
                 { label: "Gerar token do Atalho", onClick: () => handleIssueToken(person) },

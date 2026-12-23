@@ -1,4 +1,4 @@
-import { buildPersonSummaries } from "@/components/people/personSummaries";
+import { buildPersonSummaries, combineMonthViews } from "@/components/people/personSummaries";
 
 const people = [
   { id: "ana", name: "Ana", createdAt: "2026-02-10T12:00:00.000Z" },
@@ -92,5 +92,24 @@ describe("buildPersonSummaries", () => {
       cards,
     });
     expect(rows[0].payments).toEqual(["Dinheiro", "XP"]);
+  });
+});
+
+describe("combineMonthViews", () => {
+  const jan = {
+    transactions: [{ type: "EXPENSE", amount: 10, personId: "ana" }],
+    installments: [{ amount: 5, personId: "ana" }],
+  };
+  const feb = { transactions: [{ type: "EXPENSE", amount: 20, personId: "fe" }], installments: [] };
+
+  it("puts the months' entries together", () => {
+    expect(combineMonthViews([jan, feb])).toEqual({
+      transactions: [...jan.transactions, ...feb.transactions],
+      installments: jan.installments,
+    });
+  });
+
+  it("is null when any month failed to load, so a partial sum is never shown", () => {
+    expect(combineMonthViews([jan, null, feb])).toBeNull();
   });
 });

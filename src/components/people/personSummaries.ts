@@ -41,6 +41,21 @@ type Expense = { amount: number; personId: string; category: string; payment: st
 
 const MAX_PAYMENTS = 2;
 
+export type MonthView = { transactions: MonthTransaction[]; installments: MonthInstallment[] };
+
+/**
+ * The entries of several months put together, or null when any month failed to load: a sum
+ * missing a month would look plausible while understating the spending.
+ */
+export function combineMonthViews(views: (MonthView | null)[]): MonthView | null {
+  if (views.some((view) => view === null)) return null;
+  const loaded = views as MonthView[];
+  return {
+    transactions: loaded.flatMap((view) => view.transactions),
+    installments: loaded.flatMap((view) => view.installments),
+  };
+}
+
 function largestKeys(totals: Map<string, number>, limit: number): string[] {
   return Array.from(totals.entries())
     .sort((a, b) => b[1] - a[1])

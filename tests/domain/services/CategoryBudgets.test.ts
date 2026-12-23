@@ -103,7 +103,9 @@ describe("buildCategoryGroups", () => {
 
   it("shows each subcategory's income, so they add up to the group's", () => {
     const receitas = result.groups.find((g) => g.name === "Receitas");
-    expect(receitas?.children).toEqual([{ id: "salario", name: "Salário", spent: 0, received: 9000 }]);
+    expect(receitas?.children).toEqual([
+      { id: "salario", name: "Salário", spent: 0, received: 9000 },
+    ]);
   });
 
   it("orders income subcategories by what they received", () => {

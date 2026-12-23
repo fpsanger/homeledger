@@ -23,10 +23,7 @@ jest.mock("@/components/credit-cards/CreditCardRefundForm", () => ({
 const card = (id: string, name: string) => ({
   id,
   name,
-  closureType: "VARIABLE" as const,
-  fixedClosureDay: null,
-  fixedClosurePreviousMonth: false,
-  closureNextMonth: false,
+  closureDay: null,
   dueDayOfMonth: 10,
 });
 

@@ -5,11 +5,8 @@ import type { ICreditCardRepository } from "../../../src/domain/repositories/ICr
 const existing: CreditCardRecord = {
   id: "card-1",
   name: "Nubank",
-  closureType: "FIXED",
-  fixedClosureDay: 25,
-  fixedClosurePreviousMonth: false,
+  closureDay: 25,
   dueDayOfMonth: 10,
-  closureNextMonth: false,
   color: "#0b6544",
   loyaltyProgramId: null,
   pointsPerDollar: null,
@@ -30,11 +27,8 @@ function makeRepo(found: CreditCardRecord | null = existing): ICreditCardReposit
 const input = {
   id: "card-1",
   name: "Nubank Ultravioleta",
-  closureType: "FIXED" as const,
-  fixedClosureDay: 28,
-  fixedClosurePreviousMonth: false,
+  closureDay: 28,
   dueDayOfMonth: 5,
-  closureNextMonth: false,
 };
 
 describe("updateCreditCardUseCase", () => {

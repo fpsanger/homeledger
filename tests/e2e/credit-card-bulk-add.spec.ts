@@ -1,4 +1,23 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+/** Card rows always need their bill: picks the current month in the row's "Fatura" picker. */
+async function pickRowBill(page: Page, row: Locator) {
+  await row.getByRole("button", { name: "Fatura" }).click();
+  await pickCurrentMonth(page);
+}
+
+/**
+ * Picks the current month in an open month picker. The picker opens on the suggested bill's year,
+ * which is next year for a purchase after the card's closing day in December, so go back a year
+ * when the current month is not on screen.
+ */
+async function pickCurrentMonth(page: Page) {
+  const label = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const month = page.getByRole("button", { name: label, exact: true });
+  await expect(page.getByRole("button", { name: "Ano anterior" })).toBeVisible();
+  if (!(await month.isVisible())) await page.getByRole("button", { name: "Ano anterior" }).click();
+  await month.click();
+}
 
 function fixtureName(key: "E2E_FIXTURE_CARD_NAME" | "E2E_FIXTURE_PERSON_NAME") {
   const value = process.env[key];
@@ -50,6 +69,7 @@ test.describe("bulk add credit card purchases", () => {
     const descriptionA = `E2E bulk purchase A ${Date.now()}`;
     await firstRow.getByLabel("Valor total").fill("111,00");
     await firstRow.getByLabel("Descrição").fill(descriptionA);
+    await pickRowBill(page, firstRow);
     await firstRow.getByLabel("Descrição").press("Enter");
     await expect(rows).toHaveCount(2);
 
@@ -60,6 +80,7 @@ test.describe("bulk add credit card purchases", () => {
     await secondRow.getByLabel("Valor total").fill("300,00");
     await expect(secondRow.getByLabel("Valor da parcela")).toHaveValue("R$ 100,00");
     await secondRow.getByLabel("Descrição").fill(descriptionB);
+    await pickRowBill(page, secondRow);
 
     await page.getByRole("button", { name: "Salvar 2 lançamentos" }).click();
 

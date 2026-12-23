@@ -22,7 +22,6 @@ type BillViewProps = {
 
 export function BillView({ initialPersonId = "" }: BillViewProps) {
   const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const todayIso = now.toISOString().split("T")[0];
   const {
     year,
@@ -177,13 +176,7 @@ export function BillView({ initialPersonId = "" }: BillViewProps) {
                   aria-label={entry.card.name}
                   className="overflow-hidden rounded-xl border border-border bg-card"
                 >
-                  <BillCardHeaderRow
-                    entry={entry}
-                    year={year}
-                    month={month}
-                    today={today}
-                    isOpen={isOpen}
-                  />
+                  <BillCardHeaderRow entry={entry} isOpen={isOpen} />
                   <CollapsibleContent>
                     <CardInstallmentTable
                       entry={entry}

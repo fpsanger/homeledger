@@ -15,7 +15,6 @@ jest.mock("@/components/transactions/bulk-add/submitRow", () => ({ submitRow: je
 
 const mockedSubmitPurchase = jest.mocked(submitPurchase);
 const mockedSubmitRow = jest.mocked(submitRow);
-const CLOSURES = { "card-1": "FIXED", "card-2": "VARIABLE" } as const;
 
 function row(patch: Partial<BulkRow> = {}): BulkRow {
   return {
@@ -34,28 +33,42 @@ describe("bulkJobs", () => {
   it("skips untouched and already saved rows", () => {
     const rows = [row({ amount: "" }), row({ status: "success" }), row()];
 
-    expect(bulkJobs(rows, CLOSURES, jest.fn())).toHaveLength(1);
+    expect(bulkJobs(rows, jest.fn())).toHaveLength(1);
   });
 
   it("flags an invalid row and routes updates to its client id", () => {
     const update = jest.fn();
     const invalid = row({ personId: "" });
-    const [job] = bulkJobs([invalid], CLOSURES, update);
+    const [job] = bulkJobs([invalid], update);
 
     expect(job.validationError).toBe("Selecione a pessoa.");
     job.update({ status: "error" });
     expect(update).toHaveBeenCalledWith(invalid.clientId, { status: "error" });
   });
 
-  it("requires a bill for a VARIABLE card and not for a FIXED one", () => {
-    const [variable, fixed] = bulkJobs(
-      [row({ payment: "card:card-2" }), row({ payment: "card:card-1" })],
-      CLOSURES,
+  it("sends the bill suggested by the card's closing day when none was picked", async () => {
+    const [job] = bulkJobs([row({ payment: "card:card-1", date: "2026-08-17" })], jest.fn(), {
+      "card-1": 10,
+    });
+
+    expect(job.validationError).toBeNull();
+    await job.send();
+    expect(mockedSubmitPurchase).toHaveBeenCalledWith(
+      "person-1",
+      expect.anything(),
+      "card-1",
+      "2026-09",
+    );
+  });
+
+  it("requires a bill for a card row without a closing day", () => {
+    const [withoutBill, withBill] = bulkJobs(
+      [row({ payment: "card:card-1" }), row({ payment: "card:card-1", billingMonth: "2026-09" })],
       jest.fn(),
     );
 
-    expect(variable.validationError).toBe("Informe a fatura (mês).");
-    expect(fixed.validationError).toBeNull();
+    expect(withoutBill.validationError).toBe("Informe a fatura (mês).");
+    expect(withBill.validationError).toBeNull();
   });
 
   it("sends card rows as purchases and the rest as expenses or incomes", async () => {
@@ -63,7 +76,7 @@ describe("bulkJobs", () => {
     const expense = row({ payment: "PIX" });
     const income = row({ type: "income", payment: "card:card-1" });
 
-    for (const job of bulkJobs([purchase, expense, income], CLOSURES, jest.fn())) {
+    for (const job of bulkJobs([purchase, expense, income], jest.fn())) {
       await job.send();
     }
 

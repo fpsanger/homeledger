@@ -5,10 +5,7 @@ const entry: BillEntry = {
   card: {
     id: "card-1",
     name: "Nubank Ultravioleta",
-    closureType: "FIXED",
-    fixedClosureDay: 28,
-    fixedClosurePreviousMonth: true,
-    closureNextMonth: false,
+    closureDay: 28,
     dueDayOfMonth: 5,
   },
   dueDayOfMonth: 5,

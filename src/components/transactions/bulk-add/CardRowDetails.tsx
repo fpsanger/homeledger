@@ -2,7 +2,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { MonthPicker } from "@/components/ui/month-picker";
 import { Select } from "@/components/ui/select";
 import { describeInstallmentSplit } from "./installmentNote";
-import { type BulkRow, type ClosureType, countPatch, installmentPatch } from "./types";
+import { type BulkRow, countPatch, effectiveBillingMonth, installmentPatch } from "./types";
 
 function roundingNote(split: string | null): string | null {
   const last = split?.split(" · ")[1];
@@ -12,21 +12,20 @@ function roundingNote(split: string | null): string | null {
 const COUNTS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
 type Props = {
+  closureDay: number | null;
   row: BulkRow;
-  closureType: ClosureType;
   locked: boolean;
   onChange: (patch: Partial<BulkRow>) => void;
 };
 
 /**
- * The line under a card purchase: how many installments, what each one is, and which bill. A
- * FIXED card works the bill out from the purchase date; a VARIABLE one needs it picked.
+ * The line under a card purchase: how many installments, what each one is, and which bill. The
+ * bill starts on the one suggested from the card's closing day; with none, it must be picked.
  */
-export function CardRowDetails({ row, closureType, locked, onChange }: Props) {
+export function CardRowDetails({ row, closureDay, locked, onChange }: Props) {
   const split = parseInt(row.numberOfInstallments, 10) > 1;
   // The installment amount is already in its field; the note only adds a rounded last one.
   const note = roundingNote(describeInstallmentSplit(row.amount, row.numberOfInstallments));
-  const fixed = closureType === "FIXED";
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
@@ -66,10 +65,9 @@ export function CardRowDetails({ row, closureType, locked, onChange }: Props) {
         <span className="text-muted-foreground">Fatura</span>
         <MonthPicker
           ariaLabel="Fatura"
-          value={row.billingMonth}
+          value={effectiveBillingMonth(row, closureDay)}
           onChange={(billingMonth) => onChange({ billingMonth })}
-          placeholder={fixed ? "Automática" : "Selecione a fatura"}
-          clearLabel={fixed ? "Automática pelo fechamento" : undefined}
+          placeholder="Selecione a fatura"
           disabled={locked}
           className="h-8 w-44"
         />

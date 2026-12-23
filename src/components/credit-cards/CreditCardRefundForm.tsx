@@ -52,6 +52,10 @@ export function CreditCardRefundForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!billingMonth) {
+      toast.error("Informe a fatura (mês).");
+      return;
+    }
     setLoading(true);
 
     const res = await fetch("/api/credit-card-refunds", {
@@ -132,7 +136,12 @@ export function CreditCardRefundForm({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="r-billing-month">Fatura (mês)</Label>
-        <MonthPicker id="r-billing-month" value={billingMonth} onChange={setBillingMonth} />
+        <MonthPicker
+          id="r-billing-month"
+          value={billingMonth}
+          onChange={setBillingMonth}
+          placeholder="Selecione a fatura"
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">

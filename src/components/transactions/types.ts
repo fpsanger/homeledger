@@ -3,10 +3,7 @@ export type Category = { id: string; name: string; parentId: string | null };
 export type CreditCard = {
   id: string;
   name: string;
-  closureType: "FIXED" | "VARIABLE";
-  fixedClosureDay: number | null;
-  fixedClosurePreviousMonth: boolean;
-  closureNextMonth: boolean;
+  closureDay: number | null;
 };
 
 export type Transaction = {

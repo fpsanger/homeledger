@@ -5,11 +5,10 @@ import { BulkDefaults } from "./BulkDefaults";
 import { BulkFooter } from "./BulkFooter";
 import { BulkTable } from "./BulkTable";
 import { summarize } from "./summary";
-import type { ClosureType } from "./types";
 import { useBulkRows } from "./useBulkRows";
 import { useBulkSubmit } from "./useBulkSubmit";
 
-export type BulkCreditCard = { id: string; name: string; closureType: ClosureType };
+export type BulkCreditCard = { id: string; name: string; closureDay: number | null };
 
 type Props = {
   people: Person[];

@@ -16,7 +16,7 @@ import { INCOME_SOURCES } from "./paymentOptions";
 import { RowField } from "./RowField";
 import { RowError, RowStatusIcon } from "./RowStatus";
 import { TypeToggle } from "./TypeToggle";
-import { type BulkRow, type ClosureType, cardIdOf, paymentPatch, totalPatch } from "./types";
+import { type BulkRow, cardIdOf, paymentPatch, totalPatch } from "./types";
 
 /** # · Tipo · Data · Descrição · Categoria · Pagamento/Fonte · Pessoa · Valor · ações */
 export const BULK_ROW_GRID =
@@ -38,7 +38,7 @@ type Props = {
   index: number;
   people: Person[];
   categories: Category[];
-  cards: { id: string; name: string; closureType: ClosureType }[];
+  cards: { id: string; name: string }[];
   onChange: (patch: Partial<BulkRow>) => void;
   onRemove: () => void;
   onDuplicate: () => void;
@@ -261,14 +261,7 @@ function RowExtras({ row, locked, onChange, card }: FieldProps & { card: Card | 
   if (!card && row.status !== "error") return null;
   return (
     <div className="order-10 col-span-2 flex flex-col gap-2 lg:order-none lg:col-[4/-1]">
-      {card && (
-        <CardRowDetails
-          row={row}
-          closureType={card.closureType}
-          locked={locked}
-          onChange={onChange}
-        />
-      )}
+      {card && <CardRowDetails row={row} locked={locked} onChange={onChange} />}
       <RowError
         status={row.status}
         error={row.error}

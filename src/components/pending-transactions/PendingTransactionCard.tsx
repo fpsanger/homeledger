@@ -50,7 +50,7 @@ export function PendingTransactionCard({ item, cards, categories, onResolved }: 
   const [billingMonth, setBillingMonth] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const needsMonth = requiresBillingMonth(choice, cards);
+  const needsMonth = requiresBillingMonth(choice);
   const paymentId = `payment-${item.id}`;
 
   function finish(message: string) {
@@ -62,7 +62,7 @@ export function PendingTransactionCard({ item, cards, categories, onResolved }: 
   async function confirm() {
     setBusy(true);
     try {
-      const body = buildConfirmBody({ choice, categoryId, billingMonth, cards });
+      const body = buildConfirmBody({ choice, categoryId, billingMonth });
       const result = await post(`/api/pending-transactions/${item.id}/confirm`, body);
       if (!result.ok) {
         toast.error(result.data.error ?? "Não foi possível registrar a compra");
@@ -170,7 +170,7 @@ export function PendingTransactionCard({ item, cards, categories, onResolved }: 
           </Button>
           <Button
             type="button"
-            disabled={busy || !canConfirm(choice, billingMonth, cards)}
+            disabled={busy || !canConfirm(choice, billingMonth)}
             onClick={confirm}
           >
             Confirmar

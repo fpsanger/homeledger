@@ -37,8 +37,8 @@ jest.mock("@/components/ui/currency-input", () => ({
 }));
 
 const cards = [
-  { id: "card-1", name: "Nubank", closureType: "FIXED" as const },
-  { id: "card-2", name: "Itaú", closureType: "VARIABLE" as const },
+  { id: "card-1", name: "Nubank" },
+  { id: "card-2", name: "Itaú" },
 ];
 
 function row(patch: Partial<BulkRow> = {}): BulkRow {
@@ -85,12 +85,6 @@ describe("BulkAddRow", () => {
 
     expect(screen.getByLabelText("Número de parcelas")).toBeInTheDocument();
     expect(screen.getByLabelText("Valor total")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Fatura" })).toHaveTextContent("Automática");
-  });
-
-  it("asks for the bill on a VARIABLE card", () => {
-    renderRow(row({ payment: "card:card-2" }));
-
     expect(screen.getByRole("button", { name: "Fatura" })).toHaveTextContent("Selecione a fatura");
   });
 

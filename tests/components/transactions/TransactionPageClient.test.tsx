@@ -32,10 +32,7 @@ const creditCards = [
   {
     id: "nu",
     name: "Nubank",
-    closureType: "FIXED" as const,
-    fixedClosureDay: 5,
-    fixedClosurePreviousMonth: false,
-    closureNextMonth: false,
+    closureDay: 5,
   },
 ];
 

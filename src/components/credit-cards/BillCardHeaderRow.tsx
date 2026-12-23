@@ -9,26 +9,14 @@ import { type BillStatus, billDatesLine, billStatus } from "./billCardStatus";
 
 const STATUS: Record<BillStatus, { label: string; className: string }> = {
   open: { label: "Aberta", className: "bg-warning-bg text-warning" },
-  closed: { label: "Fechada", className: "bg-surface-2 text-foreground" },
   paid: { label: "Paga ✓", className: "bg-accent text-accent-foreground" },
 };
 
 /** Whole-row toggle of one card's bill: name, closing and due dates, status and total. */
-export function CardHeaderRow({
-  entry,
-  year,
-  month,
-  today,
-  isOpen,
-}: {
-  entry: BillEntry;
-  year: number;
-  month: number;
-  today: Date;
-  isOpen: boolean;
-}) {
+export function CardHeaderRow({ entry, isOpen }: { entry: BillEntry; isOpen: boolean }) {
   const { brl } = useMoney();
-  const status = STATUS[billStatus(entry.card, year, month, entry.installments, today)];
+  const status = STATUS[billStatus(entry.installments)];
+  const dates = billDatesLine(entry.card);
   return (
     <CollapsibleTrigger className="no-active-scale flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-background lg:gap-3.5 lg:px-5">
       <ChevronRight
@@ -46,9 +34,9 @@ export function CardHeaderRow({
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-[15px] font-semibold">{entry.card.name}</span>
-        <span className="truncate text-[13px] text-muted-foreground tabular-nums">
-          {billDatesLine(entry.card, year, month, today)}
-        </span>
+        {dates && (
+          <span className="truncate text-[13px] text-muted-foreground tabular-nums">{dates}</span>
+        )}
       </span>
       <span
         className={cn(

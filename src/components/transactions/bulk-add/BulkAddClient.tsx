@@ -5,11 +5,10 @@ import { BulkDefaults } from "./BulkDefaults";
 import { BulkFooter } from "./BulkFooter";
 import { BulkTable } from "./BulkTable";
 import { summarize } from "./summary";
-import type { ClosureType } from "./types";
 import { useBulkRows } from "./useBulkRows";
 import { useBulkSubmit } from "./useBulkSubmit";
 
-export type BulkCreditCard = { id: string; name: string; closureType: ClosureType };
+export type BulkCreditCard = { id: string; name: string };
 
 type Props = {
   people: Person[];
@@ -22,7 +21,7 @@ type Props = {
 export function BulkAddClient({ people, categories, creditCards, defaultPersonId = "" }: Props) {
   const today = new Date().toISOString().split("T")[0];
   const bulk = useBulkRows({ personId: defaultPersonId, date: today, payment: "PIX" });
-  const { submitting, progress, submitAll } = useBulkSubmit(bulk, creditCards);
+  const { submitting, progress, submitAll } = useBulkSubmit(bulk);
 
   return (
     <div className="flex flex-col gap-5">

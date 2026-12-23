@@ -1,9 +1,9 @@
 {
   "coverage": {
-    "statements": 69.49,
-    "branches": 61.07,
-    "functions": 64.08,
-    "lines": 69.98
+    "statements": 69.2,
+    "branches": 60.32,
+    "functions": 64,
+    "lines": 69.7
   },
   "violations": {
     "architecture": 0,
@@ -140,7 +140,7 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (145). Maximum allowed is 80.",
+        "message": "This function has too many lines (138). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/credit-cards/BillView.tsx",
@@ -149,7 +149,7 @@
             "column": 8
           },
           "end": {
-            "line": 214,
+            "line": 207,
             "column": 2
           }
         },

@@ -7,7 +7,7 @@ async function expandAllCards(page: Page) {
 }
 
 /**
- * The bill a purchase lands on depends on the card's closure day, so its rows can be a month or
+ * The bill a purchase lands on is the one picked when entering it, so its rows can be a month or
  * more ahead of the purchase date. Wait for the expected rows at each month before stepping
  * forward: a bare count() can read a stale, pre-refresh 0 and skip permanently past the right
  * month, which is what made these searches flaky.
@@ -152,8 +152,8 @@ test.describe("fatura cartão", () => {
     // The dialog closing doesn't guarantee the list's background refetch has landed yet.
     await page.waitForLoadState("networkidle");
 
-    // Depending on the selected card's closure day, the purchase's first installment
-    // may bill in a later month than the purchase date, so search forward if needed.
+    // The first installment bills on the picked month, which may be later than the
+    // purchase date, so search forward if needed.
     const row = await rowsForDescription(page, description);
     await expect(row).toBeVisible();
 
@@ -218,8 +218,8 @@ test.describe("fatura cartão", () => {
     await page.waitForLoadState("networkidle");
 
     // A split purchase creates one row per person, each with their own share of the total.
-    // Depending on the card's closure day, the first installment may bill in a later month
-    // than the purchase date, so search forward if needed.
+    // The first installment bills on the picked month, which may be later than the
+    // purchase date, so search forward if needed.
     const rows = await rowsForDescription(page, description, 2);
     await expect(rows).toHaveCount(2);
     await expect(rows.filter({ hasText: "200,00" })).toBeVisible();

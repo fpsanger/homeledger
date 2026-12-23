@@ -119,17 +119,13 @@ describe("UnifiedTransactionForm — billing month (Fatura)", () => {
   const fixedCard = {
     id: "card-fixed",
     name: "Nubank",
-    closureType: "FIXED" as const,
-    fixedClosureDay: 10,
-    fixedClosurePreviousMonth: false,
-    closureNextMonth: false,
+    closureDay: 10,
   };
   const variableCard = {
     ...fixedCard,
     id: "card-variable",
     name: "C6",
-    closureType: "VARIABLE" as const,
-    fixedClosureDay: null,
+    closureDay: null,
   };
 
   function renderCreditForm(creditCardId: string) {
@@ -150,10 +146,7 @@ describe("UnifiedTransactionForm — billing month (Fatura)", () => {
     );
   }
 
-  it.each([
-    ["FIXED", fixedCard.id],
-    ["VARIABLE", variableCard.id],
-  ])("starts empty for a %s card", (_type, cardId) => {
+  it.each([fixedCard.id, variableCard.id])("starts empty whatever the card (%s)", (cardId) => {
     renderCreditForm(cardId);
     expect(screen.getByLabelText("Fatura (mês)")).toHaveValue("");
   });
@@ -226,10 +219,7 @@ describe("UnifiedTransactionForm — linked total and installment amounts", () =
   const card = {
     id: "card-1",
     name: "Card",
-    closureType: "FIXED" as const,
-    fixedClosureDay: 20,
-    fixedClosurePreviousMonth: false,
-    closureNextMonth: false,
+    closureDay: 20,
   };
 
   function renderCreditForm() {
@@ -341,10 +331,7 @@ describe("UnifiedTransactionForm — split credit card purchase", () => {
   const card = {
     id: "card-1",
     name: "Card",
-    closureType: "FIXED" as const,
-    fixedClosureDay: 10,
-    fixedClosurePreviousMonth: false,
-    closureNextMonth: false,
+    closureDay: 10,
   };
 
   it("sends one installment and both split rows for the seeded person", async () => {

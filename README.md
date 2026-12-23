@@ -34,7 +34,7 @@ with the discipline of a production system.
 | **Person** | A household member. Every record belongs to exactly one person. |
 | **Transaction** | An income or expense with amount, date, description, payment method (cash, debit, credit, PIX, bank transfer, boleto) and an optional category. Expenses must use a *leaf* category. |
 | **Category** | Hierarchical tree; validated so expenses never land on a parent node. |
-| **Credit card** | Fixed- or variable-closure cards. A purchase's *fatura* (bill month) is computed from the closing day, or chosen explicitly for variable cards. |
+| **Credit card** | A card with optional, informational closing and due days. The *fatura* (bill month) of every purchase and refund is always chosen when it is entered. |
 | **Purchase & installments** | A R$ 1,200 purchase in 12x becomes 12 monthly installments. Rounding is stated, never hidden (R$ 100 in 3x → 33,33 · 33,33 · 33,34). Purchases can be split across people and moved between bills until an installment is paid. |
 | **Recurring transactions** | A rule with a period, calculated per month, editable "from month X onward" with a confirmation step that shows the before/after periods. |
 | **Monthly view** | One page combining normal transactions, income, recurring occurrences and installments due that month — without duplicating a purchase across views. |

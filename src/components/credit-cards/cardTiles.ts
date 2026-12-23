@@ -5,17 +5,14 @@ function day(value: number): string {
   return `dia ${String(value).padStart(2, "0")}`;
 }
 
-/** When a card's bill closes, as the Cartões tile shows it. */
-export function closingLabel(card: BillCardRules): string {
-  if (card.closureType !== "FIXED" || card.fixedClosureDay == null) return "escolhida na compra";
-  const base = day(card.fixedClosureDay);
-  if (card.fixedClosurePreviousMonth) return `${base} do mês anterior`;
-  if (card.closureNextMonth) return `${base} do mês seguinte`;
-  return base;
+/** The card's closing day as the tile shows it, or null when it has none. */
+export function closingLabel(card: BillCardRules): string | null {
+  return card.closureDay == null ? null : day(card.closureDay);
 }
 
-export function dueLabel(card: Pick<BillCardRules, "dueDayOfMonth">): string {
-  return day(card.dueDayOfMonth);
+/** The card's due day as the tile shows it, or null when it has none. */
+export function dueLabel(card: BillCardRules): string | null {
+  return card.dueDayOfMonth == null ? null : day(card.dueDayOfMonth);
 }
 
 /** "Smiles · 1,0 pt por US$"; just the program name when the rate is unknown. */

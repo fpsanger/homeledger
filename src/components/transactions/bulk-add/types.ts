@@ -8,7 +8,6 @@ import { hasInvalidAmount } from "./amountValidation";
 
 export type BulkRowType = "expense" | "income";
 export type RowStatus = "pending" | "loading" | "success" | "error";
-export type ClosureType = "FIXED" | "VARIABLE";
 
 /** What new rows start from, set in the "Valores padrão" bar. */
 export type BulkDefaults = { personId: string; date: string; payment: string };
@@ -80,19 +79,14 @@ export function isBlankRow(row: BulkRow): boolean {
 
 const BILLING_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-export function validateBillingMonth(
-  billingMonth: string,
-  closureType: ClosureType,
-): string | null {
-  if (!billingMonth) return closureType === "VARIABLE" ? "Informe a fatura (mês)." : null;
+/** Every card purchase needs its bill picked: cards no longer work it out. */
+export function validateBillingMonth(billingMonth: string): string | null {
+  if (!billingMonth) return "Informe a fatura (mês).";
   if (!BILLING_MONTH_PATTERN.test(billingMonth)) return "Fatura inválida.";
   return null;
 }
 
-export function validateRow(
-  row: BulkRow,
-  closureTypes: Record<string, ClosureType>,
-): string | null {
+export function validateRow(row: BulkRow): string | null {
   if (!row.personId) return "Selecione a pessoa.";
   if (hasInvalidAmount(row.amount)) return "Informe um valor válido.";
   if (!row.date) return "Informe a data.";
@@ -100,7 +94,7 @@ export function validateRow(
   if (!cardId) return null;
   const count = parseInt(row.numberOfInstallments, 10);
   if (!count || count < 1) return "Informe o número de parcelas.";
-  return validateBillingMonth(row.billingMonth, closureTypes[cardId] ?? "FIXED");
+  return validateBillingMonth(row.billingMonth);
 }
 
 function linkOf(row: BulkRow): AmountLink {

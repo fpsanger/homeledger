@@ -6,10 +6,6 @@ type Category = { id: string; name: string; parentId: string | null };
 type CreditCard = {
   id: string;
   name: string;
-  closureType: "FIXED" | "VARIABLE";
-  fixedClosureDay: number | null;
-  fixedClosurePreviousMonth: boolean;
-  closureNextMonth: boolean;
 };
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";

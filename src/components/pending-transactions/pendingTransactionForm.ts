@@ -1,4 +1,4 @@
-export type ReviewCard = { id: string; name: string; closureType: "FIXED" | "VARIABLE" };
+export type ReviewCard = { id: string; name: string };
 
 export type PendingItem = {
   id: string;
@@ -39,27 +39,24 @@ export function initialPaymentChoice(item: PendingItem): string {
   return item.creditCardId ? cardChoice(item.creditCardId) : DEFAULT_PAYMENT_METHOD;
 }
 
-export function requiresBillingMonth(choice: string, cards: ReviewCard[]): boolean {
-  const cardId = cardIdOf(choice);
-  return cards.some((card) => card.id === cardId && card.closureType === "VARIABLE");
+/** A card purchase always needs its bill picked; other payments have none. */
+export function requiresBillingMonth(choice: string): boolean {
+  return cardIdOf(choice) !== null;
 }
 
-export function canConfirm(choice: string, billingMonth: string, cards: ReviewCard[]): boolean {
-  return !requiresBillingMonth(choice, cards) || billingMonth !== "";
+export function canConfirm(choice: string, billingMonth: string): boolean {
+  return !requiresBillingMonth(choice) || billingMonth !== "";
 }
 
 export function buildConfirmBody(input: {
   choice: string;
   categoryId: string;
   billingMonth: string;
-  cards: ReviewCard[];
 }): ConfirmBody {
   const categoryId = input.categoryId || null;
   const cardId = cardIdOf(input.choice);
   if (cardId === null) {
     return { categoryId, creditCardId: null, paymentMethod: input.choice };
   }
-  const body: ConfirmBody = { categoryId, creditCardId: cardId };
-  if (requiresBillingMonth(input.choice, input.cards)) body.billingMonth = input.billingMonth;
-  return body;
+  return { categoryId, creditCardId: cardId, billingMonth: input.billingMonth };
 }

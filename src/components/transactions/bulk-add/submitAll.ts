@@ -1,7 +1,7 @@
 import { submitPurchase } from "./submitPurchase";
 import { submitRow } from "./submitRow";
 import { pendingRows } from "./summary";
-import { type BulkRow, type ClosureType, cardIdOf, validateRow } from "./types";
+import { type BulkRow, cardIdOf, validateRow } from "./types";
 
 export type RowPatch = {
   status: "loading" | "success" | "error";
@@ -25,11 +25,10 @@ function send(row: BulkRow): Promise<{ isDuplicate: boolean }> {
 /** One job per pending row: card purchases go to installments, the rest to expenses/incomes. */
 export function bulkJobs(
   rows: BulkRow[],
-  closureTypes: Record<string, ClosureType>,
   update: (clientId: string, patch: RowPatch) => void,
 ): SubmitJob[] {
   return pendingRows(rows).map((row) => ({
-    validationError: validateRow(row, closureTypes),
+    validationError: validateRow(row),
     send: () => send(row),
     update: (patch) => update(row.clientId, patch),
   }));

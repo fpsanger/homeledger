@@ -14,7 +14,6 @@ import {
 } from "@/components/transactions/bulk-add/types";
 
 const DEFAULTS = { personId: "person-1", date: "2026-08-17", payment: "PIX" };
-const CLOSURES = { "card-1": "FIXED", "card-2": "VARIABLE" } as const;
 
 function validRow(patch: Partial<BulkRow> = {}): BulkRow {
   return { ...createEmptyRow(DEFAULTS), amount: "100,00", ...patch };
@@ -55,33 +54,33 @@ describe("validateRow", () => {
     ["zero amount", { amount: "0" }, "Informe um valor válido."],
     ["missing date", { date: "" }, "Informe a data."],
   ])("rejects %s", (_name, patch, expected) => {
-    expect(validateRow(validRow(patch), CLOSURES)).toBe(expected);
+    expect(validateRow(validRow(patch))).toBe(expected);
   });
 
   it("accepts a complete expense and a complete income", () => {
-    expect(validateRow(validRow(), CLOSURES)).toBeNull();
-    expect(validateRow(validRow({ type: "income" }), CLOSURES)).toBeNull();
+    expect(validateRow(validRow())).toBeNull();
+    expect(validateRow(validRow({ type: "income" }))).toBeNull();
   });
 
-  it("lets a FIXED card compute its own bill", () => {
-    expect(validateRow(validRow({ payment: "card:card-1" }), CLOSURES)).toBeNull();
-  });
-
-  it("asks for the bill on a VARIABLE card", () => {
-    const row = validRow({ payment: "card:card-2" });
-    expect(validateRow(row, CLOSURES)).toBe("Informe a fatura (mês).");
-    expect(validateRow({ ...row, billingMonth: "2026-09" }, CLOSURES)).toBeNull();
+  it("asks for the bill on every card purchase", () => {
+    const row = validRow({ payment: "card:card-1" });
+    expect(validateRow(row)).toBe("Informe a fatura (mês).");
+    expect(validateRow({ ...row, billingMonth: "2026-09" })).toBeNull();
   });
 
   it("ignores card fields on an income", () => {
     const row = validRow({ type: "income", payment: "card:card-2" });
-    expect(validateRow(row, CLOSURES)).toBeNull();
+    expect(validateRow(row)).toBeNull();
   });
 });
 
 describe("validateBillingMonth", () => {
+  it("requires a month", () => {
+    expect(validateBillingMonth("")).toBe("Informe a fatura (mês).");
+  });
+
   it("rejects a malformed month", () => {
-    expect(validateBillingMonth("2026-13", "FIXED")).toBe("Fatura inválida.");
+    expect(validateBillingMonth("2026-13")).toBe("Fatura inválida.");
   });
 });
 

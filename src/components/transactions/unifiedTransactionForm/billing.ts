@@ -6,10 +6,6 @@ export type FormType = "expense" | "income" | "credit";
 export type CreditCard = {
   id: string;
   name: string;
-  closureType: "FIXED" | "VARIABLE";
-  fixedClosureDay: number | null;
-  fixedClosurePreviousMonth: boolean;
-  closureNextMonth: boolean;
 };
 
 export const MONTH_NAMES_PT = [
@@ -26,37 +22,6 @@ export const MONTH_NAMES_PT = [
   "Nov",
   "Dez",
 ];
-
-/** "YYYY-MM" of the bill a purchase lands on when the user does not pick one. */
-export function defaultBillingMonth(date: string, card: CreditCard | undefined): string {
-  if (!date) return "";
-  const d = new Date(`${date}T00:00:00Z`);
-  const purchaseDay = d.getUTCDate();
-  const purchaseYear = d.getUTCFullYear();
-  const purchaseMonth = d.getUTCMonth() + 1;
-  if (!card || card.closureType === "VARIABLE" || card.fixedClosureDay == null) {
-    return toBillingMonthValue(purchaseYear, purchaseMonth);
-  }
-  const closureDay = card.fixedClosureDay;
-
-  const shiftNext =
-    card.fixedClosurePreviousMonth || (!card.closureNextMonth && purchaseDay >= closureDay);
-  if (!shiftNext) return toBillingMonthValue(purchaseYear, purchaseMonth);
-
-  const shiftBy = card.fixedClosurePreviousMonth && purchaseDay >= closureDay ? 2 : 1;
-  const absolute = purchaseYear * 12 + (purchaseMonth - 1) + shiftBy;
-  return toBillingMonthValue(Math.floor(absolute / 12), (absolute % 12) + 1);
-}
-
-/** Billing month the user picked, falling back to the card's default for the date. */
-export function useBillingMonth(date: string, card: CreditCard | undefined) {
-  const [override, setOverride] = useState("");
-  return {
-    billingMonth: override || defaultBillingMonth(date, card),
-    setBillingMonth: setOverride,
-    resetBillingMonth: () => setOverride(""),
-  };
-}
 
 export function toBillingMonthValue(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;

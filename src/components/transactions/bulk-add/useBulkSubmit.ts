@@ -2,17 +2,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { bulkJobs, type Outcome, runJobs } from "./submitAll";
-import type { ClosureType } from "./types";
 import type { BulkRows } from "./useBulkRows";
 
 type Progress = { current: number; total: number };
 
-function closureTypesOf(cards: { id: string; closureType: ClosureType }[]) {
-  return Object.fromEntries(cards.map((c) => [c.id, c.closureType]));
-}
-
 /** Sends every pending row, one request each, and reports the outcome once. */
-export function useBulkSubmit(bulk: BulkRows, cards: { id: string; closureType: ClosureType }[]) {
+export function useBulkSubmit(bulk: BulkRows) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -20,7 +15,7 @@ export function useBulkSubmit(bulk: BulkRows, cards: { id: string; closureType: 
   async function submitAll() {
     if (submitting) return;
 
-    const jobs = bulkJobs(bulk.rows, closureTypesOf(cards), bulk.updateRow);
+    const jobs = bulkJobs(bulk.rows, bulk.updateRow);
     if (jobs.length === 0) {
       toast.error("Nada para salvar.");
       return;

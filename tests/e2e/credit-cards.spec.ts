@@ -24,7 +24,6 @@ test.describe("cartões de crédito", () => {
     const title = page.getByRole("heading", { name: "Novo cartão", exact: true });
     await expect(title).toBeVisible();
     await expect(page.getByLabel("Nome do cartão")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Fixo", exact: true })).toBeVisible();
     await expect(page.getByLabel("Dia de fechamento", { exact: true })).toBeVisible();
     await expect(page.getByLabel("Dia de vencimento")).toBeVisible();
     await expect(page.getByLabel("Programa de milhas")).toBeVisible();

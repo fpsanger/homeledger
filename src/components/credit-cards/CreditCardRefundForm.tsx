@@ -12,7 +12,7 @@ import { MonthPicker } from "@/components/ui/month-picker";
 import { Select } from "@/components/ui/select";
 import { SheetFooter } from "@/components/ui/sheet";
 import { parseCurrencyBR } from "@/lib/utils";
-import { type CreditCard, useBillingMonth } from "../transactions/unifiedTransactionForm/billing";
+import type { CreditCard } from "../transactions/unifiedTransactionForm/billing";
 
 type Person = { id: string; name: string };
 type Category = { id: string; name: string; parentId: string | null };
@@ -44,14 +44,15 @@ export function CreditCardRefundForm({
   const [date, setDate] = useState(today);
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const { billingMonth, setBillingMonth, resetBillingMonth } = useBillingMonth(
-    date,
-    creditCards.find((c) => c.id === creditCardId),
-  );
+  const [billingMonth, setBillingMonth] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!billingMonth) {
+      toast.error("Informe a fatura (mês).");
+      return;
+    }
     setLoading(true);
 
     const res = await fetch("/api/credit-card-refunds", {
@@ -107,7 +108,6 @@ export function CreditCardRefundForm({
           value={creditCardId}
           onChange={(e) => {
             setCreditCardId(e.target.value);
-            resetBillingMonth();
           }}
           required
         >
@@ -132,7 +132,12 @@ export function CreditCardRefundForm({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="r-billing-month">Fatura (mês)</Label>
-        <MonthPicker id="r-billing-month" value={billingMonth} onChange={setBillingMonth} />
+        <MonthPicker
+          id="r-billing-month"
+          value={billingMonth}
+          onChange={setBillingMonth}
+          placeholder="Selecione a fatura"
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">

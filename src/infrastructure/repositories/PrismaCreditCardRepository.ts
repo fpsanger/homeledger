@@ -5,11 +5,8 @@ import type { ICreditCardRepository } from "../../domain/repositories/ICreditCar
 function toRecord(row: {
   id: string;
   name: string;
-  closureType: string;
-  fixedClosureDay: number | null;
-  fixedClosurePreviousMonth: boolean;
-  dueDayOfMonth: number;
-  closureNextMonth: boolean;
+  closureDay: number | null;
+  dueDayOfMonth: number | null;
   color: string;
   loyaltyProgramId: string | null;
   pointsPerDollar: Prisma.Decimal | null;
@@ -18,11 +15,8 @@ function toRecord(row: {
   return {
     id: row.id,
     name: row.name,
-    closureType: row.closureType as CreditCardRecord["closureType"],
-    fixedClosureDay: row.fixedClosureDay,
-    fixedClosurePreviousMonth: row.fixedClosurePreviousMonth,
+    closureDay: row.closureDay,
     dueDayOfMonth: row.dueDayOfMonth,
-    closureNextMonth: row.closureNextMonth,
     color: row.color,
     loyaltyProgramId: row.loyaltyProgramId,
     pointsPerDollar: row.pointsPerDollar === null ? null : Number(row.pointsPerDollar),
@@ -38,11 +32,8 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
       data: {
         id: card.id,
         name: card.name,
-        closureType: card.closureType,
-        fixedClosureDay: card.fixedClosureDay,
-        fixedClosurePreviousMonth: card.fixedClosurePreviousMonth,
+        closureDay: card.closureDay,
         dueDayOfMonth: card.dueDayOfMonth,
-        closureNextMonth: card.closureNextMonth,
         color: card.color,
         loyaltyProgramId: card.loyaltyProgramId,
         pointsPerDollar: card.pointsPerDollar,
@@ -56,11 +47,8 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
       where: { id: card.id },
       data: {
         name: card.name,
-        closureType: card.closureType,
-        fixedClosureDay: card.fixedClosureDay,
-        fixedClosurePreviousMonth: card.fixedClosurePreviousMonth,
+        closureDay: card.closureDay,
         dueDayOfMonth: card.dueDayOfMonth,
-        closureNextMonth: card.closureNextMonth,
         color: card.color,
         loyaltyProgramId: card.loyaltyProgramId,
         pointsPerDollar: card.pointsPerDollar,

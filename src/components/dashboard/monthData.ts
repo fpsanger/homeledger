@@ -43,6 +43,13 @@ function mergeInto(target: Group, source: Group) {
   }
 }
 
+/** Maps a category id to the label the month views show ("Sem categoria" when there is none). */
+export function categoryLabeler(categories: Category[]) {
+  const nameById = new Map(categories.map((c) => [c.id, c.name]));
+  return (categoryId?: string | null) =>
+    categoryId ? (nameById.get(categoryId) ?? "Outro") : "Sem categoria";
+}
+
 /** Month expenses grouped by category, largest first; categories past `topN` become "Outros". */
 export function buildCategoryBreakdown(
   transactions: MonthTransaction[],
@@ -50,9 +57,7 @@ export function buildCategoryBreakdown(
   categories: Category[],
   topN = 7,
 ): CategoryShare[] {
-  const nameById = new Map(categories.map((c) => [c.id, c.name]));
-  const labelFor = (categoryId?: string | null) =>
-    categoryId ? (nameById.get(categoryId) ?? "Outro") : "Sem categoria";
+  const labelFor = categoryLabeler(categories);
 
   const grouped = new Map<string, Group>();
   const add = (label: string, amount: number, personId?: string | null) => {

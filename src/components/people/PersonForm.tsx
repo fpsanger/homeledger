@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function PersonForm() {
+export function PersonForm({ onCreated }: { onCreated?: () => void } = {}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,6 +33,7 @@ export function PersonForm() {
     setName("");
     router.refresh();
     toast.success("Pessoa criada com sucesso.");
+    onCreated?.();
   }
 
   return (
@@ -43,12 +44,12 @@ export function PersonForm() {
           id="person-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Felipe"
+          placeholder="ex.: Felipe"
           required
         />
       </div>
       <Button type="submit" disabled={loading}>
-        {loading ? "Adicionando…" : "Adicionar Pessoa"}
+        {loading ? "Adicionando…" : "Adicionar pessoa"}
       </Button>
     </form>
   );

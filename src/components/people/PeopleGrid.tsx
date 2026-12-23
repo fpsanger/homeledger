@@ -1,0 +1,122 @@
+"use client";
+
+import { Users } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { MonthNav } from "@/components/monthly-view/MonthNav";
+import { PersonCreateDialog } from "./PersonCreateDialog";
+import { PersonSummaryCard } from "./PersonSummaryCard";
+import type { PersonSummary, SpendingSummary } from "./personSummaries";
+import { WebhookTokenDialog } from "./WebhookTokenDialog";
+
+type Props = {
+  year: number;
+  month: number;
+  household: SpendingSummary;
+  people: PersonSummary[];
+};
+
+const monthLong = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
+const monthShort = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
+
+function sinceLabel(createdAt: string): string {
+  const date = new Date(createdAt);
+  return `Desde ${monthShort.format(date)} ${date.getUTCFullYear()}`;
+}
+
+/** The Pessoas screen: header with month nav, the household card, then one card per person. */
+export function PeopleGrid({ year, month, household, people }: Props) {
+  const router = useRouter();
+  const [creating, setCreating] = useState(false);
+  const [issued, setIssued] = useState<{ personName: string; token: string } | null>(null);
+  const monthName = monthLong.format(new Date(Date.UTC(year, month - 1, 1)));
+
+  async function handleIssueToken(person: PersonSummary) {
+    const res = await fetch(`/api/people/${person.id}/webhook-token`, { method: "POST" });
+    if (!res.ok) {
+      toast.error("Não foi possível gerar o token.");
+      return;
+    }
+    const { token } = (await res.json()) as { token: string };
+    setIssued({ personName: person.name, token });
+  }
+
+  async function handleRevokeToken(person: PersonSummary) {
+    const res = await fetch(`/api/people/${person.id}/webhook-token`, { method: "DELETE" });
+    if (res.ok) toast.success(`Token de ${person.name} revogado.`);
+    else toast.error("Não foi possível revogar o token.");
+  }
+
+  async function handleDelete(person: PersonSummary) {
+    const res = await fetch(`/api/people/${person.id}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast.error("Não foi possível excluir a pessoa.");
+      return;
+    }
+    toast.success("Pessoa excluída.");
+    router.refresh();
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h1 className="text-[22px] font-semibold tracking-tight lg:text-2xl">Pessoas</h1>
+          <p className="text-xs text-muted-foreground tabular-nums lg:text-[13px]">
+            Casa · {people.length} {people.length === 1 ? "pessoa" : "pessoas"}
+          </p>
+        </div>
+        <div className="order-last w-full sm:order-none sm:w-auto">
+          <MonthNav year={year} month={month} basePath="/people" />
+        </div>
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          className="inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 lg:h-9 lg:rounded-lg lg:px-3.5"
+        >
+          + Nova pessoa
+        </button>
+      </header>
+
+      {people.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-2 py-10 text-muted-foreground">
+          <Users className="h-8 w-8 opacity-30" aria-hidden="true" />
+          <p className="text-sm">Nenhuma pessoa cadastrada</p>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-5">
+          <PersonSummaryCard
+            name="Casa"
+            subtitle="Despesas da casa"
+            monthName={monthName}
+            summary={household}
+            showShare={false}
+          />
+          {people.map((person) => (
+            <PersonSummaryCard
+              key={person.id}
+              name={person.name}
+              subtitle={sinceLabel(person.createdAt)}
+              monthName={monthName}
+              summary={person}
+              showShare
+              actions={[
+                { label: "Gerar token do Atalho", onClick: () => handleIssueToken(person) },
+                { label: "Revogar token do Atalho", onClick: () => handleRevokeToken(person) },
+                { label: "Excluir", onClick: () => handleDelete(person), variant: "destructive" },
+              ]}
+            />
+          ))}
+        </div>
+      )}
+
+      <PersonCreateDialog open={creating} onClose={() => setCreating(false)} />
+      <WebhookTokenDialog
+        personName={issued?.personName ?? ""}
+        token={issued?.token ?? null}
+        onClose={() => setIssued(null)}
+      />
+    </div>
+  );
+}

@@ -41,7 +41,12 @@ export function LoyaltyProgramHeader({ program, balance, summary, onNewTransacti
           />
           <span className="truncate">{program.name}</span>
         </h1>
-        <p className="text-xs text-muted-foreground tabular-nums lg:text-[13px]">{subtitle}</p>
+        <p
+          data-testid="loyalty-program-subtitle"
+          className="text-xs text-muted-foreground tabular-nums lg:text-[13px]"
+        >
+          {subtitle}
+        </p>
       </div>
       <button type="button" onClick={() => setSimulating(true)} className={SECONDARY_BUTTON}>
         Simular compra

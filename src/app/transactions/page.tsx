@@ -6,6 +6,7 @@ type Category = { id: string; name: string; parentId: string | null };
 type CreditCard = {
   id: string;
   name: string;
+  closureDay: number | null;
 };
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";

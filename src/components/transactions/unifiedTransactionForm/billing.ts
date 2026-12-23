@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { suggestBillingMonth } from "@/domain/services/suggestBillingMonth";
 import { formatAmountBR, parseCurrencyBR } from "@/lib/utils";
 
 export type FormType = "expense" | "income" | "credit";
@@ -6,6 +7,8 @@ export type FormType = "expense" | "income" | "credit";
 export type CreditCard = {
   id: string;
   name: string;
+  /** Closing day: when set, the bill of a new purchase is suggested from it. */
+  closureDay?: number | null;
 };
 
 export const MONTH_NAMES_PT = [
@@ -22,6 +25,19 @@ export const MONTH_NAMES_PT = [
   "Nov",
   "Dez",
 ];
+
+/**
+ * The bill of a card purchase: what the user picked, else the one suggested from the card's
+ * closing day for the purchase date ("" when the card has none, so the user must pick).
+ */
+export function useBillingMonth(date: string, card: CreditCard | undefined, initial = "") {
+  const [override, setOverride] = useState(initial);
+  return {
+    billingMonth: override || suggestBillingMonth(date, card?.closureDay ?? null),
+    setBillingMonth: setOverride,
+    resetBillingMonth: () => setOverride(""),
+  };
+}
 
 export function toBillingMonthValue(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;

@@ -20,6 +20,7 @@ import {
   isCreditFlagActive,
   isInstallmentEntry,
   toCents,
+  useBillingMonth,
   useInstallmentAmounts,
   useSplitRows,
 } from "./unifiedTransactionForm/billing";
@@ -95,8 +96,12 @@ export function UnifiedTransactionForm({
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // No date-based default: the user always picks the fatura (edits start on the current one).
-  const [billingMonth, setBillingMonth] = useState(initial.billingMonth);
+  // Suggested from the card's closing day for new purchases; edits start on the current fatura.
+  const { billingMonth, setBillingMonth, resetBillingMonth } = useBillingMonth(
+    date,
+    creditCards.find((c) => c.id === creditCardId),
+    initial.billingMonth,
+  );
   const splitTotalCents = toCents(amount);
   const {
     splitMode,
@@ -153,7 +158,7 @@ export function UnifiedTransactionForm({
     setPaymentMethod("CASH");
     setSource("SALARY");
     setCreditCardId("");
-    setBillingMonth("");
+    resetBillingMonth();
     resetSplit();
     setRefreshKey((k) => k + 1);
   }
@@ -291,6 +296,7 @@ export function UnifiedTransactionForm({
           creditCardId={creditCardId}
           setCreditCardId={(id) => {
             setCreditCardId(id);
+            resetBillingMonth();
           }}
           creditCards={creditCards}
           numberOfInstallments={numberOfInstallments}

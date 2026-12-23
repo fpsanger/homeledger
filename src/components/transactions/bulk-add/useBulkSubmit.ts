@@ -7,7 +7,7 @@ import type { BulkRows } from "./useBulkRows";
 type Progress = { current: number; total: number };
 
 /** Sends every pending row, one request each, and reports the outcome once. */
-export function useBulkSubmit(bulk: BulkRows) {
+export function useBulkSubmit(bulk: BulkRows, cards: { id: string; closureDay: number | null }[]) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -15,7 +15,11 @@ export function useBulkSubmit(bulk: BulkRows) {
   async function submitAll() {
     if (submitting) return;
 
-    const jobs = bulkJobs(bulk.rows, bulk.updateRow);
+    const jobs = bulkJobs(
+      bulk.rows,
+      bulk.updateRow,
+      Object.fromEntries(cards.map((c) => [c.id, c.closureDay])),
+    );
     if (jobs.length === 0) {
       toast.error("Nada para salvar.");
       return;

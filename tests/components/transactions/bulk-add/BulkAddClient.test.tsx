@@ -59,8 +59,8 @@ const people = [
   { id: "person-2", name: "Ana" },
 ];
 const creditCards = [
-  { id: "card-1", name: "Nubank" },
-  { id: "card-2", name: "Itaú" },
+  { id: "card-1", name: "Nubank", closureDay: 10 },
+  { id: "card-2", name: "Itaú", closureDay: null },
 ];
 
 function renderClient() {

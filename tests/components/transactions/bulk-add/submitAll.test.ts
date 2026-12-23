@@ -46,7 +46,22 @@ describe("bulkJobs", () => {
     expect(update).toHaveBeenCalledWith(invalid.clientId, { status: "error" });
   });
 
-  it("requires a bill for every card row", () => {
+  it("sends the bill suggested by the card's closing day when none was picked", async () => {
+    const [job] = bulkJobs([row({ payment: "card:card-1", date: "2026-08-17" })], jest.fn(), {
+      "card-1": 10,
+    });
+
+    expect(job.validationError).toBeNull();
+    await job.send();
+    expect(mockedSubmitPurchase).toHaveBeenCalledWith(
+      "person-1",
+      expect.anything(),
+      "card-1",
+      "2026-09",
+    );
+  });
+
+  it("requires a bill for a card row without a closing day", () => {
     const [withoutBill, withBill] = bulkJobs(
       [row({ payment: "card:card-1" }), row({ payment: "card:card-1", billingMonth: "2026-09" })],
       jest.fn(),

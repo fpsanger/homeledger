@@ -4,6 +4,7 @@ import {
   countPatch,
   createEmptyRow,
   duplicateRow,
+  effectiveBillingMonth,
   installmentPatch,
   isBlankRow,
   paymentPatch,
@@ -62,7 +63,12 @@ describe("validateRow", () => {
     expect(validateRow(validRow({ type: "income" }))).toBeNull();
   });
 
-  it("asks for the bill on every card purchase", () => {
+  it("uses the bill suggested by the card's closing day", () => {
+    const row = validRow({ payment: "card:card-1", date: "2026-08-17" });
+    expect(validateRow(row, { "card-1": 10 })).toBeNull();
+  });
+
+  it("asks for the bill on a card without a closing day", () => {
     const row = validRow({ payment: "card:card-1" });
     expect(validateRow(row)).toBe("Informe a fatura (mês).");
     expect(validateRow({ ...row, billingMonth: "2026-09" })).toBeNull();
@@ -71,6 +77,16 @@ describe("validateRow", () => {
   it("ignores card fields on an income", () => {
     const row = validRow({ type: "income", payment: "card:card-2" });
     expect(validateRow(row)).toBeNull();
+  });
+});
+
+describe("effectiveBillingMonth", () => {
+  it("is the picked bill, else the one suggested from the closing day", () => {
+    const row = validRow({ payment: "card:card-1", date: "2026-08-17" });
+    expect(effectiveBillingMonth(row, 10)).toBe("2026-09");
+    expect(effectiveBillingMonth(row, 20)).toBe("2026-08");
+    expect(effectiveBillingMonth({ ...row, billingMonth: "2026-12" }, 10)).toBe("2026-12");
+    expect(effectiveBillingMonth(row, null)).toBe("");
   });
 });
 

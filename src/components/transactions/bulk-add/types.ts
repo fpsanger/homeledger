@@ -1,3 +1,4 @@
+import { suggestBillingMonth } from "@/domain/services/suggestBillingMonth";
 import {
   type AmountLink,
   linkFromInstallment,
@@ -79,14 +80,22 @@ export function isBlankRow(row: BulkRow): boolean {
 
 const BILLING_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** Every card purchase needs its bill picked: cards no longer work it out. */
+/** Closing day of each card by id, used to suggest the bill of a card row. */
+export type ClosureDays = Record<string, number | null>;
+
+/** The bill a card row goes to: the one picked, else the one suggested from the card's closing day. */
+export function effectiveBillingMonth(row: BulkRow, closureDay: number | null): string {
+  return row.billingMonth || suggestBillingMonth(row.date, closureDay);
+}
+
+/** A card purchase needs a bill: picked, or suggested from the card's closing day. */
 export function validateBillingMonth(billingMonth: string): string | null {
   if (!billingMonth) return "Informe a fatura (mês).";
   if (!BILLING_MONTH_PATTERN.test(billingMonth)) return "Fatura inválida.";
   return null;
 }
 
-export function validateRow(row: BulkRow): string | null {
+export function validateRow(row: BulkRow, closureDays: ClosureDays = {}): string | null {
   if (!row.personId) return "Selecione a pessoa.";
   if (hasInvalidAmount(row.amount)) return "Informe um valor válido.";
   if (!row.date) return "Informe a data.";
@@ -94,7 +103,7 @@ export function validateRow(row: BulkRow): string | null {
   if (!cardId) return null;
   const count = parseInt(row.numberOfInstallments, 10);
   if (!count || count < 1) return "Informe o número de parcelas.";
-  return validateBillingMonth(row.billingMonth);
+  return validateBillingMonth(effectiveBillingMonth(row, closureDays[cardId] ?? null));
 }
 
 function linkOf(row: BulkRow): AmountLink {

@@ -1,16 +1,16 @@
 {
   "coverage": {
-    "statements": 69.2,
-    "branches": 60.32,
-    "functions": 64,
-    "lines": 69.7
+    "statements": 69.3,
+    "branches": 60.65,
+    "functions": 64.19,
+    "lines": 69.8
   },
   "violations": {
     "architecture": 0,
     "circularDependencies": 0,
     "complexity": 0,
     "oversizedFiles": 1,
-    "oversizedFunctions": 15
+    "oversizedFunctions": 16
   },
   "details": {
     "architecture": [],
@@ -157,6 +157,23 @@
       },
       {
         "severity": "warning",
+        "message": "This function has too many lines (81). Maximum allowed is 80.",
+        "category": "lint/complexity/noExcessiveLinesPerFunction",
+        "location": {
+          "path": "src/components/credit-cards/CreditCardRefundForm.tsx",
+          "start": {
+            "line": 31,
+            "column": 8
+          },
+          "end": {
+            "line": 184,
+            "column": 2
+          }
+        },
+        "advices": []
+      },
+      {
+        "severity": "warning",
         "message": "This function has too many lines (94). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
@@ -259,16 +276,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (209). Maximum allowed is 80.",
+        "message": "This function has too many lines (214). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/transactions/UnifiedTransactionForm.tsx",
           "start": {
-            "line": 66,
+            "line": 67,
             "column": 8
           },
           "end": {
-            "line": 349,
+            "line": 355,
             "column": 2
           }
         },

@@ -12,7 +12,7 @@ import { MonthPicker } from "@/components/ui/month-picker";
 import { Select } from "@/components/ui/select";
 import { SheetFooter } from "@/components/ui/sheet";
 import { parseCurrencyBR } from "@/lib/utils";
-import type { CreditCard } from "../transactions/unifiedTransactionForm/billing";
+import { type CreditCard, useBillingMonth } from "../transactions/unifiedTransactionForm/billing";
 
 type Person = { id: string; name: string };
 type Category = { id: string; name: string; parentId: string | null };
@@ -44,7 +44,10 @@ export function CreditCardRefundForm({
   const [date, setDate] = useState(today);
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [billingMonth, setBillingMonth] = useState("");
+  const { billingMonth, setBillingMonth, resetBillingMonth } = useBillingMonth(
+    date,
+    creditCards.find((c) => c.id === creditCardId),
+  );
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -108,6 +111,7 @@ export function CreditCardRefundForm({
           value={creditCardId}
           onChange={(e) => {
             setCreditCardId(e.target.value);
+            resetBillingMonth();
           }}
           required
         >

@@ -139,7 +139,8 @@ function DaysFields({ fields, set }: { fields: Fields; set: FieldSetter }) {
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        Opcionais, só para consulta. A fatura de cada compra é escolhida ao lançar.
+        Opcionais. Com o dia de fechamento, a fatura de cada compra vem sugerida ao lançar; o
+        vencimento é só informativo.
       </p>
     </div>
   );

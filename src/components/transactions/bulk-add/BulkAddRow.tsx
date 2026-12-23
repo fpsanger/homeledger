@@ -38,7 +38,7 @@ type Props = {
   index: number;
   people: Person[];
   categories: Category[];
-  cards: { id: string; name: string }[];
+  cards: { id: string; name: string; closureDay: number | null }[];
   onChange: (patch: Partial<BulkRow>) => void;
   onRemove: () => void;
   onDuplicate: () => void;
@@ -261,7 +261,14 @@ function RowExtras({ row, locked, onChange, card }: FieldProps & { card: Card | 
   if (!card && row.status !== "error") return null;
   return (
     <div className="order-10 col-span-2 flex flex-col gap-2 lg:order-none lg:col-[4/-1]">
-      {card && <CardRowDetails row={row} locked={locked} onChange={onChange} />}
+      {card && (
+        <CardRowDetails
+          row={row}
+          closureDay={card.closureDay}
+          locked={locked}
+          onChange={onChange}
+        />
+      )}
       <RowError
         status={row.status}
         error={row.error}

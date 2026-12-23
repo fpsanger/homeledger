@@ -12,7 +12,7 @@ type Props = {
   bulk: BulkRows;
   people: Person[];
   categories: Category[];
-  cards: { id: string; name: string }[];
+  cards: { id: string; name: string; closureDay: number | null }[];
   disabled: boolean;
 };
 

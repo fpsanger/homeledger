@@ -3,6 +3,7 @@ import {
   canConfirm,
   initialPaymentChoice,
   type PendingItem,
+  pendingBillingMonth,
   requiresBillingMonth,
 } from "../../../src/components/pending-transactions/pendingTransactionForm";
 
@@ -31,6 +32,27 @@ describe("requiresBillingMonth", () => {
   it("is true for any card: the bill is always picked", () => {
     expect(requiresBillingMonth("card:card-1")).toBe(true);
     expect(requiresBillingMonth("PIX")).toBe(false);
+  });
+});
+
+describe("pendingBillingMonth", () => {
+  const cards = [
+    { id: "card-1", name: "BTG", closureDay: 1 },
+    { id: "card-2", name: "C6", closureDay: null },
+  ];
+  const purchase = item({ occurredOn: "2026-11-16T00:00:00.000Z" });
+
+  it("suggests the bill from the card's closing day", () => {
+    expect(pendingBillingMonth("card:card-1", "", purchase, cards)).toBe("2026-12");
+  });
+
+  it("keeps the bill the user picked", () => {
+    expect(pendingBillingMonth("card:card-1", "2027-01", purchase, cards)).toBe("2027-01");
+  });
+
+  it("is empty for a card without a closing day and for other payments", () => {
+    expect(pendingBillingMonth("card:card-2", "", purchase, cards)).toBe("");
+    expect(pendingBillingMonth("PIX", "", purchase, cards)).toBe("");
   });
 });
 

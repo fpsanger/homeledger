@@ -99,4 +99,24 @@ describe("CreditCardRefundForm", () => {
       billingMonth: "2026-12",
     });
   });
+
+  it("suggests the bill from the card's closing day and lets it be changed", () => {
+    render(
+      <CreditCardRefundForm
+        people={people}
+        categories={[]}
+        creditCards={[{ id: "card-1", name: "BTG", closureDay: 1 }]}
+        defaultCreditCardId="card-1"
+        defaultPersonId="person-1"
+        onSuccess={jest.fn()}
+      />,
+    );
+
+    const today = new Date().toISOString().slice(0, 10);
+    const [y, m] = today.split("-").map(Number);
+    const next = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}`;
+    expect(screen.getByLabelText("Fatura (mês)")).toHaveValue(next);
+    fireEvent.change(screen.getByLabelText("Fatura (mês)"), { target: { value: "2030-01" } });
+    expect(screen.getByLabelText("Fatura (mês)")).toHaveValue("2030-01");
+  });
 });

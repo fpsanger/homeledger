@@ -20,6 +20,7 @@ import {
   initialPaymentChoice,
   NON_CREDIT_OPTIONS,
   type PendingItem,
+  pendingBillingMonth,
   type ReviewCard,
   requiresBillingMonth,
 } from "./pendingTransactionForm";
@@ -51,6 +52,7 @@ export function PendingTransactionCard({ item, cards, categories, onResolved }: 
   const [busy, setBusy] = useState(false);
 
   const needsMonth = requiresBillingMonth(choice);
+  const effectiveMonth = pendingBillingMonth(choice, billingMonth, item, cards);
   const paymentId = `payment-${item.id}`;
 
   function finish(message: string) {
@@ -62,7 +64,7 @@ export function PendingTransactionCard({ item, cards, categories, onResolved }: 
   async function confirm() {
     setBusy(true);
     try {
-      const body = buildConfirmBody({ choice, categoryId, billingMonth });
+      const body = buildConfirmBody({ choice, categoryId, billingMonth: effectiveMonth });
       const result = await post(`/api/pending-transactions/${item.id}/confirm`, body);
       if (!result.ok) {
         toast.error(result.data.error ?? "Não foi possível registrar a compra");
@@ -118,7 +120,14 @@ export function PendingTransactionCard({ item, cards, categories, onResolved }: 
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={paymentId}>Pago com</Label>
-            <Select id={paymentId} value={choice} onChange={(e) => setChoice(e.target.value)}>
+            <Select
+              id={paymentId}
+              value={choice}
+              onChange={(e) => {
+                setChoice(e.target.value);
+                setBillingMonth("");
+              }}
+            >
               <optgroup label="Sem cartão de crédito">
                 {NON_CREDIT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -155,7 +164,7 @@ export function PendingTransactionCard({ item, cards, categories, onResolved }: 
             <div className="flex flex-col gap-1.5">
               <Label>Fatura</Label>
               <MonthPicker
-                value={billingMonth}
+                value={effectiveMonth}
                 onChange={setBillingMonth}
                 placeholder="Mês da fatura"
                 ariaLabel="Mês da fatura"
@@ -170,7 +179,7 @@ export function PendingTransactionCard({ item, cards, categories, onResolved }: 
           </Button>
           <Button
             type="button"
-            disabled={busy || !canConfirm(choice, billingMonth)}
+            disabled={busy || !canConfirm(choice, effectiveMonth)}
             onClick={confirm}
           >
             Confirmar

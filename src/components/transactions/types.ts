@@ -3,6 +3,7 @@ export type Category = { id: string; name: string; parentId: string | null };
 export type CreditCard = {
   id: string;
   name: string;
+  closureDay: number | null;
 };
 
 export type Transaction = {

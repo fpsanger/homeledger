@@ -1,4 +1,6 @@
-export type ReviewCard = { id: string; name: string };
+import { suggestBillingMonth } from "@/domain/services/suggestBillingMonth";
+
+export type ReviewCard = { id: string; name: string; closureDay: number | null };
 
 export type PendingItem = {
   id: string;
@@ -42,6 +44,23 @@ export function initialPaymentChoice(item: PendingItem): string {
 /** A card purchase always needs its bill picked; other payments have none. */
 export function requiresBillingMonth(choice: string): boolean {
   return cardIdOf(choice) !== null;
+}
+
+/**
+ * The bill to confirm a card purchase on: the one the user picked, else the one suggested from the
+ * card's closing day for the purchase date ("" when there is none).
+ */
+export function pendingBillingMonth(
+  choice: string,
+  picked: string,
+  item: PendingItem,
+  cards: ReviewCard[],
+): string {
+  const cardId = cardIdOf(choice);
+  if (cardId === null) return "";
+  if (picked) return picked;
+  const card = cards.find((c) => c.id === cardId);
+  return suggestBillingMonth(item.occurredOn.slice(0, 10), card?.closureDay ?? null);
 }
 
 export function canConfirm(choice: string, billingMonth: string): boolean {

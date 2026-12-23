@@ -1,9 +1,9 @@
 {
   "coverage": {
-    "statements": 76.82,
-    "branches": 67.75,
-    "functions": 71.8,
-    "lines": 77.58
+    "statements": 76.8,
+    "branches": 67.69,
+    "functions": 71.89,
+    "lines": 77.57
   },
   "violations": {
     "architecture": 0,

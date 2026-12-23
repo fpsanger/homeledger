@@ -42,69 +42,74 @@ function sumOver(ids: string[], totals: Map<string, number>): number {
 const byNamePtBr = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, "pt-BR");
 
+type Totals = { spentBy: Map<string, number>; receivedBy: Map<string, number> };
+
+/** Month amounts by category: outflow (expenses, investment contributions, installments) and income. */
+function totalsByCategory(
+  transactions: TransactionInput[],
+  installments: InstallmentInput[],
+): Totals {
+  const spentBy = new Map<string, number>();
+  const receivedBy = new Map<string, number>();
+  for (const t of transactions) {
+    if (t.type === "EXPENSE" || t.type === "INVESTMENT") addTo(spentBy, t.categoryId, t.amount);
+    else if (t.type === "INCOME") addTo(receivedBy, t.categoryId, t.amount);
+  }
+  for (const i of installments) addTo(spentBy, i.categoryId, i.amount);
+  return { spentBy, receivedBy };
+}
+
+/** Outflow and income of a category together with all of its descendants. */
+function subtreeTotals(id: string, categories: CategoryInput[], totals: Totals) {
+  const ids = descendantIds(id, categories);
+  return { spent: sumOver(ids, totals.spentBy), received: sumOver(ids, totals.receivedBy) };
+}
+
+function toGroupRow(
+  group: CategoryInput,
+  categories: CategoryInput[],
+  totals: Totals,
+): CategoryGroupRow {
+  const children = categories
+    .filter((c) => c.parentId === group.id)
+    .map((c) => ({ id: c.id, name: c.name, ...subtreeTotals(c.id, categories, totals) }))
+    .sort((a, b) => b.spent - a.spent || b.received - a.received || byNamePtBr(a, b));
+  const { spent, received } = subtreeTotals(group.id, categories, totals);
+  const budget = group.monthlyBudget ?? null;
+  return {
+    id: group.id,
+    name: group.name,
+    spent,
+    received,
+    budget,
+    usagePct: budget && budget > 0 ? Math.round((spent / budget) * 100) : null,
+    overBudget: budget !== null && spent > budget,
+    children,
+  };
+}
+
+/** Spending against budget over the groups that have one; null when none has. */
+function summarizeBudget(groups: CategoryGroupRow[]): BudgetSummary | null {
+  const budgeted = groups.filter((g) => g.budget !== null);
+  if (budgeted.length === 0) return null;
+  const total = budgeted.reduce((s, g) => s + (g.budget ?? 0), 0);
+  const spent = budgeted.reduce((s, g) => s + g.spent, 0);
+  return { spent, total, pct: total > 0 ? Math.round((spent / total) * 100) : 0 };
+}
+
 /**
- * One row per category group with the month's spending (its own and every descendant's, card
- * installments included), income kept apart, and use of the optional monthly budget. Each
- * subcategory row also counts its own descendants.
+ * One row per category group with the month's outflow (expenses, investment contributions and
+ * card installments; its own and every descendant's), income kept apart, and use of the optional
+ * monthly budget. Each subcategory row also counts its own descendants.
  */
 export function buildCategoryGroups({ categories, transactions, installments }: Input): {
   groups: CategoryGroupRow[];
   budget: BudgetSummary | null;
 } {
-  const spentBy = new Map<string, number>();
-  const receivedBy = new Map<string, number>();
-  for (const t of transactions) {
-    if (t.type === "EXPENSE") addTo(spentBy, t.categoryId, t.amount);
-    else if (t.type === "INCOME") addTo(receivedBy, t.categoryId, t.amount);
-  }
-  for (const i of installments) addTo(spentBy, i.categoryId, i.amount);
-
-  const childrenOf = new Map<string, CategoryInput[]>();
-  for (const c of categories) {
-    if (c.parentId === null) continue;
-    const list = childrenOf.get(c.parentId) ?? [];
-    list.push(c);
-    childrenOf.set(c.parentId, list);
-  }
-
+  const totals = totalsByCategory(transactions, installments);
   const groups = categories
     .filter((c) => c.parentId === null)
-    .map((group): CategoryGroupRow => {
-      const children = (childrenOf.get(group.id) ?? [])
-        .map((c) => {
-          const ids = descendantIds(c.id, categories);
-          return {
-            id: c.id,
-            name: c.name,
-            spent: sumOver(ids, spentBy),
-            received: sumOver(ids, receivedBy),
-          };
-        })
-        .sort((a, b) => b.spent - a.spent || b.received - a.received || byNamePtBr(a, b));
-      const ids = descendantIds(group.id, categories);
-      const spent = sumOver(ids, spentBy);
-      const received = sumOver(ids, receivedBy);
-      const budget = group.monthlyBudget ?? null;
-      const usagePct = budget && budget > 0 ? Math.round((spent / budget) * 100) : null;
-      return {
-        id: group.id,
-        name: group.name,
-        spent,
-        received,
-        budget,
-        usagePct,
-        overBudget: budget !== null && spent > budget,
-        children,
-      };
-    })
+    .map((group) => toGroupRow(group, categories, totals))
     .sort((a, b) => b.spent - a.spent || byNamePtBr(a, b));
-
-  const budgeted = groups.filter((g) => g.budget !== null);
-  if (budgeted.length === 0) return { groups, budget: null };
-  const total = budgeted.reduce((s, g) => s + (g.budget ?? 0), 0);
-  const spent = budgeted.reduce((s, g) => s + g.spent, 0);
-  return {
-    groups,
-    budget: { spent, total, pct: total > 0 ? Math.round((spent / total) * 100) : 0 },
-  };
+  return { groups, budget: summarizeBudget(groups) };
 }

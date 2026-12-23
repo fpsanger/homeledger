@@ -123,4 +123,25 @@ describe("buildCategoryGroups", () => {
     });
     expect(income.groups[0].children.map((c) => c.name)).toEqual(["Salário", "Aluguel"]);
   });
+
+  it("counts investment contributions as money going out of the group", () => {
+    const invest = buildCategoryGroups({
+      categories: [
+        { id: "inv", name: "Investimentos", parentId: null },
+        { id: "aportes", name: "Aportes", parentId: "inv" },
+        { id: "milhas", name: "Milhas", parentId: "inv" },
+      ],
+      transactions: [
+        { type: "INVESTMENT", amount: 3500, categoryId: "aportes" },
+        { type: "EXPENSE", amount: 355.95, categoryId: "aportes" },
+      ],
+      installments: [{ amount: 1329.54, categoryId: "milhas" }],
+    });
+    const group = invest.groups[0];
+    expect(group.spent).toBeCloseTo(5185.49);
+    expect(group.children.map((c) => [c.name, c.spent])).toEqual([
+      ["Aportes", 3855.95],
+      ["Milhas", 1329.54],
+    ]);
+  });
 });

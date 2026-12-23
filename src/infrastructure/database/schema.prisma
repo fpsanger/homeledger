@@ -39,18 +39,28 @@ model Category {
 }
 
 model CreditCard {
-  id                  String               @id @default(uuid())
-  name                String
-  closureDay          Int?
-  dueDayOfMonth       Int?
-  createdAt           DateTime             @default(now())
-  color               String               @default("#0b6544")
-  loyaltyProgramId    String?
-  pointsPerDollar     Decimal?             @db.Decimal(6, 2)
-  loyaltyProgram      LoyaltyProgram?      @relation(fields: [loyaltyProgramId], references: [id], onDelete: SetNull)
-  purchases           CreditCardPurchase[]
-  refunds             CreditCardRefund[]
-  pendingTransactions PendingTransaction[]
+  id                        String               @id @default(uuid())
+  name                      String
+  /// Day the bill usually closes; suggests the bill of a new purchase.
+  closureDay                Int?
+  dueDayOfMonth             Int?
+  /// Deprecated: kept (and still written) so the previous release keeps working after a rollback.
+  /// Drop in a later migration once this release is running.
+  closureType               ClosureType          @default(VARIABLE)
+  /// Deprecated: mirrors closureDay for the previous release. Drop later.
+  fixedClosureDay           Int?
+  /// Deprecated: no longer used. Drop later.
+  fixedClosurePreviousMonth Boolean              @default(false)
+  /// Deprecated: no longer used. Drop later.
+  closureNextMonth          Boolean              @default(false)
+  createdAt                 DateTime             @default(now())
+  color                     String               @default("#0b6544")
+  loyaltyProgramId          String?
+  pointsPerDollar           Decimal?             @db.Decimal(6, 2)
+  loyaltyProgram            LoyaltyProgram?      @relation(fields: [loyaltyProgramId], references: [id], onDelete: SetNull)
+  purchases                 CreditCardPurchase[]
+  refunds                   CreditCardRefund[]
+  pendingTransactions       PendingTransaction[]
 }
 
 model Transaction {
@@ -166,6 +176,11 @@ enum FrequencyType {
   MONTHLY
 }
 
+
+enum ClosureType {
+  FIXED
+  VARIABLE
+}
 
 enum RefundSource {
   MANUAL

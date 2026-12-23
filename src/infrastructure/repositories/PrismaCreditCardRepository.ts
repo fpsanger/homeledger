@@ -1,5 +1,17 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type { CreditCardRecord } from "../../domain/entities/CreditCard";
+
+/**
+ * Columns the previous release still reads. Written alongside closureDay so a rollback finds
+ * coherent cards; drop together with the columns in a later migration.
+ */
+export function legacyClosureColumns(closureDay: number | null) {
+  return {
+    closureType: closureDay == null ? ("VARIABLE" as const) : ("FIXED" as const),
+    fixedClosureDay: closureDay,
+  };
+}
+
 import type { ICreditCardRepository } from "../../domain/repositories/ICreditCardRepository";
 
 function toRecord(row: {
@@ -34,6 +46,7 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
         name: card.name,
         closureDay: card.closureDay,
         dueDayOfMonth: card.dueDayOfMonth,
+        ...legacyClosureColumns(card.closureDay),
         color: card.color,
         loyaltyProgramId: card.loyaltyProgramId,
         pointsPerDollar: card.pointsPerDollar,
@@ -49,6 +62,7 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
         name: card.name,
         closureDay: card.closureDay,
         dueDayOfMonth: card.dueDayOfMonth,
+        ...legacyClosureColumns(card.closureDay),
         color: card.color,
         loyaltyProgramId: card.loyaltyProgramId,
         pointsPerDollar: card.pointsPerDollar,

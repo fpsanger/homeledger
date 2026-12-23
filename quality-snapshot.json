@@ -1,9 +1,9 @@
 {
   "coverage": {
-    "statements": 69.49,
-    "branches": 61.07,
-    "functions": 64.08,
-    "lines": 69.98
+    "statements": 71.7,
+    "branches": 63.58,
+    "functions": 66.41,
+    "lines": 72.25
   },
   "violations": {
     "architecture": 0,
@@ -225,16 +225,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (110). Maximum allowed is 80.",
+        "message": "This function has too many lines (120). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/loyalty/LoyaltyTransferForm.tsx",
           "start": {
-            "line": 34,
+            "line": 43,
             "column": 8
           },
           "end": {
-            "line": 233,
+            "line": 243,
             "column": 2
           }
         },

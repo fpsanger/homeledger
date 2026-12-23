@@ -3,8 +3,8 @@
 import { ChevronRight } from "lucide-react";
 import { Fragment } from "react";
 import { useMoney } from "@/components/dashboard/useMoney";
+import type { CategoryGroupRow } from "@/domain/services/CategoryBudgets";
 import { cn } from "@/lib/utils";
-import type { CategoryGroupRow } from "./categoryBudgets";
 
 type Props = {
   groups: CategoryGroupRow[];

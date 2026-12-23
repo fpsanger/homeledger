@@ -20,6 +20,7 @@ const categories = [
   category({ id: "mercado", name: "Mercado", parentId: "root", level: 1 }),
   category({ id: "padaria", name: "Padaria", parentId: "root", level: 1 }),
   category({ id: "other", name: "Transporte" }),
+  category({ id: "doces", name: "Doces", parentId: "padaria", level: 2 }),
 ];
 
 const categoryRepo = { findAll: async () => categories } as unknown as ICategoryRepository;
@@ -35,11 +36,14 @@ function historyRepo(): IMerchantHistoryRepository & { listByCategories: jest.Mo
 }
 
 describe("listCategoryMerchantsUseCase", () => {
-  it("lists the merchants remembered for a group and all of its subcategories, most used first", async () => {
+  it("lists the merchants remembered for a group and all of its descendants, most used first", async () => {
     const history = historyRepo();
     const result = await listCategoryMerchantsUseCase("root", categoryRepo, history);
 
-    expect(history.listByCategories).toHaveBeenCalledWith(["root", "mercado", "padaria"]);
+    expect(history.listByCategories).toHaveBeenCalledWith(
+      expect.arrayContaining(["root", "mercado", "padaria", "doces"]),
+    );
+    expect(history.listByCategories.mock.calls[0][0]).toHaveLength(4);
     expect(result.map((m) => m.merchantKey)).toEqual(["padaria real", "carrefour"]);
   });
 

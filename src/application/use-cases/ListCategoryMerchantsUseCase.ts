@@ -3,8 +3,9 @@ import type {
   IMerchantHistoryRepository,
   MerchantHistoryRecord,
 } from "../../domain/repositories/IMerchantHistoryRepository";
+import { descendantIds } from "../../domain/services/CategoryTree";
 
-/** Merchants remembered for a category and, for a group, for all of its subcategories. */
+/** Merchants remembered for a category and for all of its descendants. */
 export async function listCategoryMerchantsUseCase(
   categoryId: string,
   categories: ICategoryRepository,
@@ -13,7 +14,6 @@ export async function listCategoryMerchantsUseCase(
   const all = await categories.findAll();
   if (!all.some((c) => c.id === categoryId)) throw new Error("Category not found");
 
-  const ids = [categoryId, ...all.filter((c) => c.parentId === categoryId).map((c) => c.id)];
-  const merchants = await history.listByCategories(ids);
+  const merchants = await history.listByCategories(descendantIds(categoryId, all));
   return [...merchants].sort((a, b) => b.usageCount - a.usageCount);
 }

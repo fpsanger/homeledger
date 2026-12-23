@@ -1,4 +1,4 @@
-import { buildCategoryGroups } from "../../../src/components/categories/categoryBudgets";
+import { buildCategoryGroups } from "../../../src/domain/services/CategoryBudgets";
 
 const categories = [
   { id: "food", name: "Alimentação", parentId: null, monthlyBudget: 1000 },
@@ -75,5 +75,29 @@ describe("buildCategoryGroups", () => {
     });
     expect(zero.groups[0].overBudget).toBe(true);
     expect(zero.groups[0].usagePct).toBeNull();
+  });
+
+  it("counts spending in deeper subcategories toward their group and subcategory", () => {
+    const nested = buildCategoryGroups({
+      categories: [
+        { id: "g", name: "Lazer", parentId: null, monthlyBudget: 100 },
+        { id: "viagem", name: "Viagem", parentId: "g" },
+        { id: "hotel", name: "Hotel", parentId: "viagem" },
+        { id: "suite", name: "Suíte", parentId: "hotel" },
+      ],
+      transactions: [
+        { type: "EXPENSE", amount: 30, categoryId: "viagem" },
+        { type: "EXPENSE", amount: 50, categoryId: "hotel" },
+        { type: "EXPENSE", amount: 40, categoryId: "suite" },
+        { type: "INCOME", amount: 5, categoryId: "suite" },
+      ],
+      installments: [{ amount: 10, categoryId: "suite" }],
+    });
+    const group = nested.groups[0];
+    expect(group.spent).toBe(130);
+    expect(group.received).toBe(5);
+    expect(group.usagePct).toBe(130);
+    expect(group.overBudget).toBe(true);
+    expect(group.children).toEqual([{ id: "viagem", name: "Viagem", spent: 130 }]);
   });
 });

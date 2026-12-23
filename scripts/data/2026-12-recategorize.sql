@@ -2,12 +2,13 @@
 -- Reorganiza as categorias na árvore padronizada (dez/2026).
 --
 -- Uso (rode primeiro num branch/snapshot Neon de dev, e faça backup antes):
---   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/data/2026-12-recategorize.sql
---
--- O script abre uma transação e NÃO faz commit: confira os SELECTs do fim e então
--- rode COMMIT; (ou ROLLBACK;) na mesma sessão. Com -f, abra com:
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1
 --   \i scripts/data/2026-12-recategorize.sql
+--   -- confira os SELECTs do fim e então, na MESMA sessão:
+--   COMMIT;      -- ou ROLLBACK;
+--
+-- O script abre uma transação e NÃO faz commit. Não use `psql -f`: o psql sai ao fim do
+-- arquivo, a conexão fecha e o Postgres desfaz a transação, mesmo com as conferências ok.
 --
 -- O que faz:
 --   1. Cria a árvore nova (grupos de nível 0 e folhas de nível 1).

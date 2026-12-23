@@ -6,11 +6,11 @@ import { RetryButton } from "@/components/dashboard/RetryButton";
 import { useMoney } from "@/components/dashboard/useMoney";
 import { MonthNav } from "@/components/monthly-view/MonthNav";
 import { Sheet } from "@/components/ui/sheet";
+import { buildCategoryGroups } from "@/domain/services/CategoryBudgets";
 import { CategoryBudgetTable } from "./CategoryBudgetTable";
 import { CategoryEditForm } from "./CategoryEditForm";
 import { CategoryForm } from "./CategoryForm";
 import type { CategoryItem } from "./category.types";
-import { buildCategoryGroups } from "./categoryBudgets";
 
 type MonthEntries = {
   transactions: { type: string; amount: number; categoryId?: string | null }[];

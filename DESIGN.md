@@ -122,7 +122,7 @@ A single-hue committed palette: one emerald green does double duty as brand prim
 ### Semantic
 - **Income Green** (#147b55): positive amounts (`.amount-positive`).
 - **Expense Ink** (ink, #151d28 / #f5f5f5 dark): expense amounts (`.amount-negative`, `text-expense`) read in the text color and always carry a "−" sign; income keeps Income Green with "+". Red (#ef4444, `destructive`) is reserved for errors and destructive actions.
-- **Pending Amber** (#7a4f00 on #fbf0d9 light / #f0c46a on #2b2312 dark): needs-attention states only (A revisar count and banner, open bills). Never decorative.
+- **Pending Amber** (#7a4f00 on #fbf0d9 light / #f0c46a on #2b2312 dark): needs-attention states only (Caixa de entrada count and banner, open bills). Never decorative.
 - **Surface 2** (#ecf1ee light / #0b0f13 dark): second neutral layer for the sidebar, segmented controls and inset strips.
 - **Chart Muted** (#c9ddd3 / #2a463b): quiet fill for secondary chart elements (currently unused by the dashboard charts).
 - **Person 1–4** (#0b6544 #319b74 #67c1a3 #a2cdc4 light / #2eb885 #70cdae #2d765b #b6d8d1 dark): income shades per person in the household ("Casa") charts.
@@ -200,7 +200,7 @@ Flat by default, soft on interaction. Cards sit nearly flush with the background
 - `SegmentedControl` (`ui/segmented-control.tsx`): options in a `surface-2` inset strip; the selected one is a card-colored pill with semibold text. Used for the transaction type (Despesa · Receita · Cartão · Investimento).
 
 ### Navigation
-- `AppShell`: sidebar (`Sidebar`, lg and up; collapses to a 68px icon rail from the footer button or ⌘B / Ctrl+B, saved in localStorage by `useSidebarCollapsed`, and starts collapsed from 1024 to 1279px when nothing is saved; collapsed, labels stay as accessible names and `title` tooltips, group headings become dividers, and the person switcher becomes a menu) with grouped sections, the "Casa / person" `PersonSwitcher`, ⌘K search (`CommandPalette`), privacy and theme toggles; active item uses the mint accent fill. The brand mark (`BrandMark`) is the app icon itself, `public/icons/icon.svg`; every icon file is generated from it by `scripts/icons/generate-icons.mjs`. Below lg: `MobileTopBar` (brand, person switcher, privacy) and `MobileTabBar` (Início, Transações, "+", A revisar, Mais → `MoreSheet`). Sections are defined once in `src/components/layout/navigation.ts`.
+- `AppShell`: sidebar (`Sidebar`, lg and up; collapses to a 68px icon rail from the footer button or ⌘B / Ctrl+B, saved in localStorage by `useSidebarCollapsed`, and starts collapsed from 1024 to 1279px when nothing is saved; collapsed, labels stay as accessible names and `title` tooltips, group headings become dividers, and the person switcher becomes a menu) with grouped sections, the "Casa / person" `PersonSwitcher`, ⌘K search (`CommandPalette`), privacy and theme toggles; active item uses the mint accent fill. The brand mark (`BrandMark`) is the app icon itself, `public/icons/icon.svg`; every icon file is generated from it by `scripts/icons/generate-icons.mjs`. Below lg: `MobileTopBar` (brand, person switcher, privacy) and `MobileTabBar` (Início, Transações, "+", Entrada (Caixa de entrada), Mais → `MoreSheet`). Sections are defined once in `src/components/layout/navigation.ts`.
 
 ## 6. Do's and Don'ts
 

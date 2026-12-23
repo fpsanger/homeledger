@@ -4,8 +4,11 @@ export type ReviewCard = { id: string; name: string; closureDay: number | null }
 
 export type PendingItem = {
   id: string;
+  personId: string;
   amount: number;
   occurredOn: string;
+  /** When the Shortcut reported it. */
+  createdAt: string;
   merchant: string;
   cardName: string;
   creditCardId: string | null;

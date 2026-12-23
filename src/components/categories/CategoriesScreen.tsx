@@ -5,9 +5,10 @@ import { useMemo, useState } from "react";
 import { RetryButton } from "@/components/dashboard/RetryButton";
 import { useMoney } from "@/components/dashboard/useMoney";
 import { MonthNav } from "@/components/monthly-view/MonthNav";
+import { Sheet } from "@/components/ui/sheet";
 import { CategoryBudgetTable } from "./CategoryBudgetTable";
-import { CategoryCreateDialog } from "./CategoryCreateDialog";
-import { CategoryEditPanel } from "./CategoryEditPanel";
+import { CategoryEditForm } from "./CategoryEditForm";
+import { CategoryForm } from "./CategoryForm";
 import type { CategoryItem } from "./category.types";
 import { buildCategoryGroups } from "./categoryBudgets";
 
@@ -27,8 +28,8 @@ type Props = {
 const monthShort = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
 
 /**
- * The Categorias screen: groups with the month's spending against their optional budget, and a
- * side panel to edit the selected group or subcategory.
+ * The Categorias screen: groups with the month's spending against their optional budget; editing
+ * and adding a category open in a side sheet.
  */
 export function CategoriesScreen({ categories, year, month, entries }: Props) {
   const { brl } = useMoney();
@@ -104,35 +105,49 @@ export function CategoriesScreen({ categories, year, month, entries }: Props) {
           <p className="text-sm">Nenhuma categoria cadastrada</p>
         </div>
       ) : (
-        <div className="flex flex-wrap items-start gap-5">
-          <CategoryBudgetTable
-            groups={groups}
-            monthLabel={monthLabel}
-            selectedId={selectedId}
-            expanded={expanded}
-            onSelect={select}
-            onToggle={toggle}
-          />
-          {selected && (
-            <CategoryEditPanel
-              key={selected.id}
-              category={selected}
-              categories={categories}
-              onClose={() => setSelectedId(null)}
-              onAddChild={(parentId) => setCreating({ parentId })}
-              onSelect={select}
-            />
-          )}
-        </div>
+        <CategoryBudgetTable
+          groups={groups}
+          monthLabel={monthLabel}
+          selectedId={selectedId}
+          expanded={expanded}
+          onSelect={select}
+          onToggle={toggle}
+        />
       )}
 
-      <CategoryCreateDialog
-        key={creating?.parentId ?? "root"}
+      <Sheet
+        open={selected !== null}
+        onClose={() => setSelectedId(null)}
+        title={selected ? `Editar · ${selected.name}` : "Editar categoria"}
+      >
+        {selected && (
+          <CategoryEditForm
+            key={selected.id}
+            category={selected}
+            categories={categories}
+            onClose={() => setSelectedId(null)}
+            onAddChild={(parentId) => {
+              setSelectedId(null);
+              setCreating({ parentId });
+            }}
+            onSelect={select}
+          />
+        )}
+      </Sheet>
+
+      <Sheet
         open={creating !== null}
         onClose={() => setCreating(null)}
-        categories={categories}
-        defaultParentId={creating?.parentId}
-      />
+        title={creating?.parentId ? "Nova subcategoria" : "Nova categoria"}
+      >
+        <CategoryForm
+          key={creating?.parentId ?? "root"}
+          categories={categories}
+          defaultParentId={creating?.parentId}
+          onSuccess={() => setCreating(null)}
+          onCancel={() => setCreating(null)}
+        />
+      </Sheet>
     </div>
   );
 }

@@ -1,16 +1,16 @@
 {
   "coverage": {
-    "statements": 76.35,
-    "branches": 67.13,
-    "functions": 71.35,
-    "lines": 77.06
+    "statements": 76.72,
+    "branches": 67.65,
+    "functions": 71.82,
+    "lines": 77.47
   },
   "violations": {
     "architecture": 0,
     "circularDependencies": 0,
     "complexity": 0,
     "oversizedFiles": 1,
-    "oversizedFunctions": 17
+    "oversizedFunctions": 18
   },
   "details": {
     "architecture": [],
@@ -106,16 +106,33 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (122). Maximum allowed is 80.",
+        "message": "This function has too many lines (81). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
-          "path": "src/components/categories/CategoryEditPanel.tsx",
+          "path": "src/components/categories/CategoriesScreen.tsx",
           "start": {
-            "line": 45,
+            "line": 34,
             "column": 8
           },
           "end": {
-            "line": 249,
+            "line": 153,
+            "column": 2
+          }
+        },
+        "advices": []
+      },
+      {
+        "severity": "warning",
+        "message": "This function has too many lines (115). Maximum allowed is 80.",
+        "category": "lint/complexity/noExcessiveLinesPerFunction",
+        "location": {
+          "path": "src/components/categories/CategoryEditForm.tsx",
+          "start": {
+            "line": 46,
+            "column": 8
+          },
+          "end": {
+            "line": 232,
             "column": 2
           }
         },

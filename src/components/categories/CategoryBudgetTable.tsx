@@ -54,7 +54,7 @@ export function CategoryBudgetTable({
   const { brl } = useMoney();
 
   return (
-    <section className="min-w-0 flex-[3_1_520px] overflow-hidden rounded-xl border border-border bg-card">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] border-separate border-spacing-0 text-sm">
           <thead>

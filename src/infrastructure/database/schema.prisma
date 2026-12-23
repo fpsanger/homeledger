@@ -28,6 +28,8 @@ model Category {
   parentId              String?
   createdAt             DateTime               @default(now())
   level                 Int                    @default(0)
+  /// Optional monthly spending target for a category group (root); null means no budget.
+  monthlyBudget         Decimal?               @db.Decimal(15, 2)
   parent                Category?              @relation("CategoryHierarchy", fields: [parentId], references: [id])
   children              Category[]             @relation("CategoryHierarchy")
   creditCardPurchases   CreditCardPurchase[]

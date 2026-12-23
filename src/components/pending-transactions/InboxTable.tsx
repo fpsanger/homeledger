@@ -3,7 +3,6 @@
 import { Check, X } from "lucide-react";
 import { useMoney } from "@/components/dashboard/useMoney";
 import { shortDate } from "@/components/transactions/ledgerRows";
-import { Button } from "@/components/ui/button";
 import { CategoryCombobox } from "@/components/ui/category-combobox";
 import { cn } from "@/lib/utils";
 import { CategoryChip, PaymentFields } from "./InboxFields";
@@ -25,6 +24,9 @@ type Props = {
 };
 
 const cell = "border-b border-border px-3.5 py-[11px] align-middle";
+/** Square icon buttons at the height of the category chip, so the row reads as one line. */
+const rowAction =
+  "grid h-[30px] w-[30px] place-items-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 disabled:pointer-events-none disabled:opacity-40";
 const head = "px-3.5 py-2 text-left text-xs font-medium text-muted-foreground";
 
 function SelectionBar({ props, readySelected }: { props: Props; readySelected: string[] }) {
@@ -135,30 +137,34 @@ function Row({ item, props }: { item: PendingItem; props: Props }) {
       <td className={cn(cell, "whitespace-nowrap text-right font-semibold tabular-nums")}>
         − {brl(item.amount)}
       </td>
-      <td className={cn(cell, "w-[76px] pl-0 text-right")}>
-        <span className="inline-flex gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 w-7 p-0 text-primary"
+      <td className={cn(cell, "w-[84px] pl-0 text-right")}>
+        <span className="inline-flex gap-1.5">
+          <button
+            type="button"
+            className={cn(
+              rowAction,
+              "border-primary/25 bg-accent text-accent-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
+            )}
             aria-label={`Confirmar ${item.merchant}`}
             title={ready ? "Confirmar" : "Escolha a categoria e a fatura para confirmar"}
             disabled={busy || !ready}
             onClick={() => onResolve([item.id], [])}
           >
-            <Check className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 w-7 p-0 text-muted-foreground"
+            <Check className="h-4 w-4" strokeWidth={2.4} />
+          </button>
+          <button
+            type="button"
+            className={cn(
+              rowAction,
+              "border-border bg-card text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
+            )}
             aria-label={`Descartar ${item.merchant}`}
             title="Descartar"
             disabled={busy}
             onClick={() => onResolve([], [item.id])}
           >
-            <X className="h-4 w-4" />
-          </Button>
+            <X className="h-4 w-4" strokeWidth={2.4} />
+          </button>
         </span>
       </td>
     </tr>

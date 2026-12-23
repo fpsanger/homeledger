@@ -1,4 +1,8 @@
+"use client";
+
+import { TablePagination } from "@/components/ui/table-pagination";
 import { formatDatePtBR } from "@/lib/format-date";
+import { usePagination } from "@/lib/pagination";
 import type { OverviewTransfer } from "./loyaltyOverview.types";
 import { formatPoints, formatSignedPoints, transferBonusPercent } from "./loyaltyScreen";
 
@@ -15,6 +19,7 @@ const CELL = "border-b border-border px-4 py-3";
 /** Every transfer between programs, newest first, as the history of the Milhas screen. */
 export function LoyaltyTransferTable({ transfers, programs }: Props) {
   const byId = new Map(programs.map((p) => [p.id, p]));
+  const pagination = usePagination(transfers);
 
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-card">
@@ -48,7 +53,7 @@ export function LoyaltyTransferTable({ transfers, programs }: Props) {
               </tr>
             </thead>
             <tbody>
-              {transfers.map((t) => (
+              {pagination.rows.map((t) => (
                 <tr key={t.id} className="hover:bg-muted/40 [&:last-child>*]:border-b-0">
                   <td className={`${CELL} whitespace-nowrap text-muted-foreground tabular-nums`}>
                     {formatDatePtBR(t.transferDate)}
@@ -78,6 +83,11 @@ export function LoyaltyTransferTable({ transfers, programs }: Props) {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {transfers.length > 0 && (
+        <div className="border-t border-border px-4 py-3">
+          <TablePagination {...pagination} />
         </div>
       )}
     </section>

@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AddTransactionModal } from "./AddTransactionModal";
+import { TablePagination } from "@/components/ui/table-pagination";
+import { usePagination } from "@/lib/pagination";
+import { AddTransactionSheet } from "./AddTransactionSheet";
 import { EditTransactionModal } from "./EditTransactionModal";
 import { LoyaltyProgramHeader } from "./LoyaltyProgramHeader";
 import { LoyaltyProgramSummary } from "./LoyaltyProgramSummary";
@@ -84,6 +86,7 @@ export function LoyaltyProgramDetail({ program, report, defaultPersonId = "" }: 
     const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
     return sortDir === "asc" ? cmp : -cmp;
   });
+  const pagination = usePagination(sorted);
 
   return (
     <div className="flex flex-col gap-6">
@@ -98,7 +101,7 @@ export function LoyaltyProgramDetail({ program, report, defaultPersonId = "" }: 
       </div>
 
       {showModal && (
-        <AddTransactionModal
+        <AddTransactionSheet
           programId={program.id}
           defaultPersonId={defaultPersonId}
           existingTransactions={transactions}
@@ -167,7 +170,7 @@ export function LoyaltyProgramDetail({ program, report, defaultPersonId = "" }: 
                   </tr>
                 </thead>
                 <tbody>
-                  {sorted.map((tx) => (
+                  {pagination.rows.map((tx) => (
                     <TransactionRow
                       key={tx.id}
                       tx={tx}
@@ -180,7 +183,7 @@ export function LoyaltyProgramDetail({ program, report, defaultPersonId = "" }: 
               </table>
             </div>
             <TransactionCardList
-              transactions={sorted}
+              transactions={pagination.rows}
               sortKey={sortKey}
               sortDir={sortDir}
               onSortKeyChange={(key) => {
@@ -192,6 +195,7 @@ export function LoyaltyProgramDetail({ program, report, defaultPersonId = "" }: 
               onEdit={setEditingTx}
               onDelete={handleDelete}
             />
+            <TablePagination {...pagination} />
           </>
         )}
       </div>

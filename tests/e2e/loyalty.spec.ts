@@ -50,7 +50,7 @@ test.describe("milhas", () => {
       await expect(page.getByRole("heading", { name: programName, exact: true })).toBeVisible();
 
       await page.getByRole("button", { name: "+ Nova transação" }).click();
-      const txDialog = page.getByRole("heading", { name: "Nova Transação" });
+      const txDialog = page.getByRole("heading", { name: "Nova transação" });
       await expect(txDialog).toBeVisible();
 
       const description = `E2E tx ${Date.now()}`;

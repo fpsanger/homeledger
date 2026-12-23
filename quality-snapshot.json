@@ -1,9 +1,9 @@
 {
   "coverage": {
-    "statements": 72.06,
-    "branches": 63.89,
-    "functions": 67.25,
-    "lines": 72.63
+    "statements": 72.76,
+    "branches": 64.54,
+    "functions": 67.82,
+    "lines": 73.42
   },
   "violations": {
     "architecture": 0,
@@ -191,16 +191,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (108). Maximum allowed is 80.",
+        "message": "This function has too many lines (112). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
-          "path": "src/components/loyalty/AddTransactionModal.tsx",
+          "path": "src/components/loyalty/AddTransactionSheet.tsx",
           "start": {
-            "line": 10,
+            "line": 11,
             "column": 8
           },
           "end": {
-            "line": 200,
+            "line": 208,
             "column": 2
           }
         },
@@ -225,16 +225,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (93). Maximum allowed is 80.",
+        "message": "This function has too many lines (94). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/loyalty/LoyaltyProgramDetail.tsx",
           "start": {
-            "line": 46,
+            "line": 48,
             "column": 8
           },
           "end": {
-            "line": 200,
+            "line": 204,
             "column": 2
           }
         },

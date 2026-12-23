@@ -10,8 +10,8 @@ import type { Transaction } from "@/components/loyalty/loyaltyFormat";
 jest.mock("@/lib/scroll-lock", () => ({ lockBodyScroll: () => () => {} }));
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh: jest.fn() }) }));
-jest.mock("@/components/loyalty/AddTransactionModal", () => ({
-  AddTransactionModal: () => <div data-testid="add-modal" />,
+jest.mock("@/components/loyalty/AddTransactionSheet", () => ({
+  AddTransactionSheet: () => <div data-testid="add-modal" />,
 }));
 jest.mock("@/components/loyalty/EditTransactionModal", () => ({
   EditTransactionModal: ({ tx }: { tx: Transaction }) => (
@@ -334,6 +334,29 @@ describe("LoyaltyProgramDetail mobile transaction list", () => {
       const card = screen.getByRole("region", { name: "Resumo do programa" });
       expect(within(card).getByText("Expirados")).toBeInTheDocument();
       expect(within(card).getByText("50,0%")).toBeInTheDocument();
+    });
+  });
+
+  describe("pagination", () => {
+    const many = Array.from({ length: 25 }, (_, i) =>
+      tx({
+        id: `t${i}`,
+        type: "EARN",
+        points: 100 + i,
+        date: `2026-01-${String(i + 1).padStart(2, "0")}T12:00:00.000Z`,
+        description: `Acúmulo ${i + 1}`,
+      }),
+    );
+
+    it("shows ten transactions per page, newest first, and moves between pages", () => {
+      const cards = renderDetail(many);
+      expect(within(cards).getByText("Acúmulo 25")).toBeInTheDocument();
+      expect(within(cards).queryByText("Acúmulo 15")).not.toBeInTheDocument();
+      expect(screen.getAllByText("1 / 3").length).toBeGreaterThan(0);
+
+      fireEvent.click(screen.getByRole("button", { name: "Próximo →" }));
+      expect(within(cards).getByText("Acúmulo 15")).toBeInTheDocument();
+      expect(within(cards).queryByText("Acúmulo 25")).not.toBeInTheDocument();
     });
   });
 });

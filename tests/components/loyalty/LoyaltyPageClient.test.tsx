@@ -152,4 +152,22 @@ describe("LoyaltyPageClient", () => {
     expect(plain(row)).toContain("+ 36.000");
     expect(plain(row)).toContain("Promo setembro");
   });
+
+  it("pages the transfer history ten at a time", () => {
+    const transfers = Array.from({ length: 12 }, (_, i) => ({
+      id: `t${i}`,
+      fromProgramId: "livelo",
+      toProgramId: "smiles",
+      pointsSent: 1000,
+      pointsReceived: 1000,
+      transferDate: "2026-09-12T00:00:00.000Z",
+      description: `Transferência ${i + 1}`,
+    }));
+    render(<LoyaltyPageClient overview={{ ...overview, transfers }} />);
+    expect(screen.getByText("Transferência 10")).toBeTruthy();
+    expect(screen.queryByText("Transferência 11")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Próximo →" }));
+    expect(screen.getByText("Transferência 11")).toBeTruthy();
+  });
 });

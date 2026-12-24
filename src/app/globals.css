@@ -199,3 +199,53 @@ tr.row-hover:hover {
     scroll-behavior: auto;
   }
 }
+
+/* Toasts (sonner, see ui/sonner.tsx): card surface, a thin stripe and a tinted icon chip in
+   the toast's colour. Prefixed with the toaster so these outrank sonner's injected styles. */
+[data-sonner-toaster] [data-sonner-toast].hl-toast {
+  --toast-accent: hsl(var(--muted-foreground));
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  font-size: 14px;
+  box-shadow:
+    inset 3px 0 0 var(--toast-accent),
+    0 12px 32px -12px rgb(0 0 0 / 0.25),
+    0 2px 6px -2px rgb(0 0 0 / 0.08);
+}
+
+[data-sonner-toaster] [data-sonner-toast].hl-toast[data-type="success"] {
+  --toast-accent: hsl(var(--income));
+}
+
+[data-sonner-toaster] [data-sonner-toast].hl-toast[data-type="error"] {
+  --toast-accent: hsl(var(--destructive));
+}
+
+[data-sonner-toaster] [data-sonner-toast].hl-toast[data-type="warning"] {
+  --toast-accent: hsl(var(--warning));
+}
+
+[data-sonner-toaster] [data-sonner-toast].hl-toast[data-type="info"],
+[data-sonner-toaster] [data-sonner-toast].hl-toast[data-type="loading"] {
+  --toast-accent: hsl(var(--primary));
+}
+
+[data-sonner-toaster] [data-sonner-toast].hl-toast [data-icon] {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--toast-accent);
+  background: color-mix(in srgb, var(--toast-accent) 14%, transparent);
+}
+
+[data-sonner-toaster] [data-sonner-toast].hl-toast [data-title] {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+[data-sonner-toaster] [data-sonner-toast].hl-toast [data-description] {
+  color: hsl(var(--muted-foreground));
+  font-size: 12.5px;
+}

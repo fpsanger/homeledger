@@ -233,7 +233,7 @@ export function LoyaltyTransferForm({ programs, onSuccess, personId, balances }:
         <button
           type="submit"
           disabled={loading || isAirlineSource}
-          className="ml-auto inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 sm:h-9 sm:rounded-lg"
+          className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 sm:ml-auto sm:h-9 sm:w-auto sm:rounded-lg"
         >
           {loading ? "Salvando..." : "Registrar transferência"}
         </button>

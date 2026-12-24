@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -48,9 +49,11 @@ export function PersonForm({ onCreated }: { onCreated?: () => void } = {}) {
           required
         />
       </div>
-      <Button type="submit" disabled={loading}>
-        {loading ? "Adicionando…" : "Adicionar pessoa"}
-      </Button>
+      <DialogFooter>
+        <Button type="submit" disabled={loading} className="flex-1 sm:ml-auto sm:flex-none">
+          {loading ? "Adicionando…" : "Adicionar pessoa"}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

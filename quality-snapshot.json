@@ -3,7 +3,7 @@
     "statements": 78.23,
     "branches": 69.14,
     "functions": 72.53,
-    "lines": 79.23
+    "lines": 79.24
   },
   "violations": {
     "architecture": 0,
@@ -123,7 +123,7 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (115). Maximum allowed is 80.",
+        "message": "This function has too many lines (121). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/categories/CategoryEditForm.tsx",
@@ -132,7 +132,7 @@
             "column": 8
           },
           "end": {
-            "line": 232,
+            "line": 238,
             "column": 2
           }
         },

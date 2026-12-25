@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { BackButton } from "@/components/loyalty/BackButton";
 import { LoyaltyProgramDetail } from "@/components/loyalty/LoyaltyProgramDetail";
-import { PageHeader } from "@/components/ui/page-header";
 
 type FifoData = {
   costBrl: number;
@@ -32,6 +31,9 @@ type Summary = {
   totalValueRedeemed: number;
   totalExpired: number;
   overallRoi: number | null;
+  currentLotsPoints: number;
+  currentLotsCostBrl: number;
+  avgRedeemValuePer1k: number | null;
 };
 
 type Report = {
@@ -44,6 +46,8 @@ type Program = {
   name: string;
   type: string;
   color: string;
+  referenceMinPer1kBrl: number | null;
+  referenceMaxPer1kBrl: number | null;
 };
 
 async function getProgram(id: string): Promise<Program | null> {
@@ -84,13 +88,8 @@ export default async function LoyaltyProgramPage({
   if (!program || !report) notFound();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <BackButton label="Milhas" />
-      <PageHeader
-        eyebrow="Milhas"
-        title={program.name}
-        description={`${report.summary.currentBalance.toLocaleString("pt-BR")} pontos`}
-      />
       <LoyaltyProgramDetail program={program} report={report} defaultPersonId={globalPersonId} />
     </div>
   );

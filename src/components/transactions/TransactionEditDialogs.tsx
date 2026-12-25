@@ -1,10 +1,11 @@
 "use client";
 
-import { Dialog } from "@/components/ui/dialog";
+import { Sheet } from "@/components/ui/sheet";
 import { formatAmountBR } from "@/lib/utils";
 import { EditInstallmentForm } from "./EditInstallmentForm";
 import type { Category, CreditCard, Installment, Person, Transaction } from "./types";
 import { UnifiedTransactionForm } from "./UnifiedTransactionForm";
+import { toBillingMonthValue } from "./unifiedTransactionForm/billing";
 
 function toDateInput(date: Date | string): string {
   const d = new Date(date);
@@ -46,7 +47,14 @@ function mapPurchaseToInitialValues(purchase: Installment) {
     creditCardId: purchase.creditCardId ?? "",
     categoryId: purchase.categoryId ?? "",
     description: purchase.purchaseDescription ?? "",
+    billingMonth: firstBillingMonthValue(purchase),
   };
+}
+
+/** Fatura of installment 1, derived from the row being edited. */
+function firstBillingMonthValue(row: Installment): string {
+  const absolute = row.dueYear * 12 + (row.dueMonth - 1) - (row.installmentNumber - 1);
+  return toBillingMonthValue(Math.floor(absolute / 12), (absolute % 12) + 1);
 }
 
 export function EditTransactionDialog({
@@ -63,7 +71,7 @@ export function EditTransactionDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open={transaction !== null} onClose={onClose} title="Editar Transação">
+    <Sheet open={transaction !== null} onClose={onClose} title="Editar transação">
       {transaction && (
         <UnifiedTransactionForm
           people={people}
@@ -72,9 +80,10 @@ export function EditTransactionDialog({
           editMode={{ transactionId: transaction.id }}
           initialValues={mapTransactionToInitialValues(transaction)}
           onSuccess={onClose}
+          onCancel={onClose}
         />
       )}
-    </Dialog>
+    </Sheet>
   );
 }
 
@@ -90,7 +99,7 @@ export function EditInstallmentDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open={installment !== null} onClose={onClose} title="Editar Parcela">
+    <Sheet open={installment !== null} onClose={onClose} title="Editar parcela">
       {installment && (
         <EditInstallmentForm
           installment={installment}
@@ -99,7 +108,7 @@ export function EditInstallmentDialog({
           onSuccess={onClose}
         />
       )}
-    </Dialog>
+    </Sheet>
   );
 }
 
@@ -117,7 +126,7 @@ export function EditPurchaseDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open={purchase !== null} onClose={onClose} title="Editar Compra">
+    <Sheet open={purchase !== null} onClose={onClose} title="Editar compra">
       {purchase && (
         <UnifiedTransactionForm
           people={people}
@@ -126,8 +135,9 @@ export function EditPurchaseDialog({
           editMode={{ purchaseId: purchase.creditCardPurchaseId }}
           initialValues={mapPurchaseToInitialValues(purchase)}
           onSuccess={onClose}
+          onCancel={onClose}
         />
       )}
-    </Dialog>
+    </Sheet>
   );
 }

@@ -1,46 +1,38 @@
-import type { PrismaClient } from "@prisma/client";
-import type { CreditCardClosureRecord, CreditCardRecord } from "../../domain/entities/CreditCard";
+import type { Prisma, PrismaClient } from "@prisma/client";
+import type { CreditCardRecord } from "../../domain/entities/CreditCard";
+
+/**
+ * Columns the previous release still reads. Written alongside closureDay so a rollback finds
+ * coherent cards; drop together with the columns in a later migration.
+ */
+export function legacyClosureColumns(closureDay: number | null) {
+  return {
+    closureType: closureDay == null ? ("VARIABLE" as const) : ("FIXED" as const),
+    fixedClosureDay: closureDay,
+  };
+}
+
 import type { ICreditCardRepository } from "../../domain/repositories/ICreditCardRepository";
 
 function toRecord(row: {
   id: string;
   name: string;
-  closureType: string;
-  fixedClosureDay: number | null;
-  fixedClosurePreviousMonth: boolean;
-  dueDayOfMonth: number;
-  alwaysNextMonth: boolean;
-  closureNextMonth: boolean;
+  closureDay: number | null;
+  dueDayOfMonth: number | null;
+  color: string;
+  loyaltyProgramId: string | null;
+  pointsPerDollar: Prisma.Decimal | null;
   createdAt: Date;
 }): CreditCardRecord {
   return {
     id: row.id,
     name: row.name,
-    closureType: row.closureType as CreditCardRecord["closureType"],
-    fixedClosureDay: row.fixedClosureDay,
-    fixedClosurePreviousMonth: row.fixedClosurePreviousMonth,
-    dueDayOfMonth: row.dueDayOfMonth,
-    alwaysNextMonth: row.alwaysNextMonth,
-    closureNextMonth: row.closureNextMonth,
-    createdAt: row.createdAt,
-  };
-}
-
-function closureToRecord(row: {
-  id: string;
-  creditCardId: string;
-  year: number;
-  month: number;
-  closureDay: number;
-  previousMonth: boolean;
-}): CreditCardClosureRecord {
-  return {
-    id: row.id,
-    creditCardId: row.creditCardId,
-    year: row.year,
-    month: row.month,
     closureDay: row.closureDay,
-    previousMonth: row.previousMonth,
+    dueDayOfMonth: row.dueDayOfMonth,
+    color: row.color,
+    loyaltyProgramId: row.loyaltyProgramId,
+    pointsPerDollar: row.pointsPerDollar === null ? null : Number(row.pointsPerDollar),
+    createdAt: row.createdAt,
   };
 }
 
@@ -52,12 +44,12 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
       data: {
         id: card.id,
         name: card.name,
-        closureType: card.closureType,
-        fixedClosureDay: card.fixedClosureDay,
-        fixedClosurePreviousMonth: card.fixedClosurePreviousMonth,
+        closureDay: card.closureDay,
         dueDayOfMonth: card.dueDayOfMonth,
-        alwaysNextMonth: card.alwaysNextMonth,
-        closureNextMonth: card.closureNextMonth,
+        ...legacyClosureColumns(card.closureDay),
+        color: card.color,
+        loyaltyProgramId: card.loyaltyProgramId,
+        pointsPerDollar: card.pointsPerDollar,
       },
     });
     return toRecord(row);
@@ -68,12 +60,12 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
       where: { id: card.id },
       data: {
         name: card.name,
-        closureType: card.closureType,
-        fixedClosureDay: card.fixedClosureDay,
-        fixedClosurePreviousMonth: card.fixedClosurePreviousMonth,
+        closureDay: card.closureDay,
         dueDayOfMonth: card.dueDayOfMonth,
-        alwaysNextMonth: card.alwaysNextMonth,
-        closureNextMonth: card.closureNextMonth,
+        ...legacyClosureColumns(card.closureDay),
+        color: card.color,
+        loyaltyProgramId: card.loyaltyProgramId,
+        pointsPerDollar: card.pointsPerDollar,
       },
     });
     return toRecord(row);
@@ -98,52 +90,5 @@ export class PrismaCreditCardRepository implements ICreditCardRepository {
       where: { creditCardId: { equals: id } },
     });
     return count > 0;
-  }
-
-  async setClosure(closure: Omit<CreditCardClosureRecord, "id">): Promise<CreditCardClosureRecord> {
-    const row = await this.prisma.creditCardClosure.upsert({
-      where: {
-        creditCardId_year_month: {
-          creditCardId: closure.creditCardId,
-          year: closure.year,
-          month: closure.month,
-        },
-      },
-      create: {
-        id: crypto.randomUUID(),
-        creditCardId: closure.creditCardId,
-        year: closure.year,
-        month: closure.month,
-        closureDay: closure.closureDay,
-        previousMonth: closure.previousMonth,
-      },
-      update: { closureDay: closure.closureDay, previousMonth: closure.previousMonth },
-    });
-    return closureToRecord(row);
-  }
-
-  async findClosure(
-    creditCardId: string,
-    year: number,
-    month: number,
-  ): Promise<CreditCardClosureRecord | null> {
-    const row = await this.prisma.creditCardClosure.findUnique({
-      where: { creditCardId_year_month: { creditCardId, year, month } },
-    });
-    return row ? closureToRecord(row) : null;
-  }
-
-  async findClosuresByCard(creditCardId: string): Promise<CreditCardClosureRecord[]> {
-    const rows = await this.prisma.creditCardClosure.findMany({
-      where: { creditCardId },
-      orderBy: [{ year: "desc" }, { month: "desc" }],
-    });
-    return rows.map(closureToRecord);
-  }
-
-  async deleteClosure(creditCardId: string, year: number, month: number): Promise<void> {
-    await this.prisma.creditCardClosure.delete({
-      where: { creditCardId_year_month: { creditCardId, year, month } },
-    });
   }
 }

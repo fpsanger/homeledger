@@ -8,20 +8,24 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MonthPicker } from "@/components/ui/month-picker";
 import { Select } from "@/components/ui/select";
+import { SheetFooter } from "@/components/ui/sheet";
 import { parseCurrencyBR } from "@/lib/utils";
+import { type CreditCard, useBillingMonth } from "../transactions/unifiedTransactionForm/billing";
 
 type Person = { id: string; name: string };
 type Category = { id: string; name: string; parentId: string | null };
-type CreditCardOption = { id: string; name: string };
 
 type Props = {
   people: Person[];
   categories: Category[];
-  creditCards: CreditCardOption[];
+  creditCards: CreditCard[];
   defaultCreditCardId?: string;
   defaultPersonId?: string;
   onSuccess: () => void;
+  /** Inside a Sheet: pins Cancelar and the submit button to its footer. */
+  onCancel?: () => void;
 };
 
 export function CreditCardRefundForm({
@@ -31,6 +35,7 @@ export function CreditCardRefundForm({
   defaultCreditCardId = "",
   defaultPersonId = "",
   onSuccess,
+  onCancel,
 }: Props) {
   const today = new Date().toISOString().split("T")[0];
   const [personId, setPersonId] = useState(defaultPersonId);
@@ -39,10 +44,18 @@ export function CreditCardRefundForm({
   const [date, setDate] = useState(today);
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const { billingMonth, setBillingMonth, resetBillingMonth } = useBillingMonth(
+    date,
+    creditCards.find((c) => c.id === creditCardId),
+  );
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!billingMonth) {
+      toast.error("Informe a fatura (mês).");
+      return;
+    }
     setLoading(true);
 
     const res = await fetch("/api/credit-card-refunds", {
@@ -54,6 +67,7 @@ export function CreditCardRefundForm({
         description,
         amount: parseCurrencyBR(amount),
         refundDate: date,
+        billingMonth,
         categoryId: categoryId || null,
         source: "MANUAL",
       }),
@@ -72,7 +86,7 @@ export function CreditCardRefundForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="r-person">Pessoa</Label>
         <Select
@@ -95,7 +109,10 @@ export function CreditCardRefundForm({
         <Select
           id="r-card"
           value={creditCardId}
-          onChange={(e) => setCreditCardId(e.target.value)}
+          onChange={(e) => {
+            setCreditCardId(e.target.value);
+            resetBillingMonth();
+          }}
           required
         >
           <option value="">Selecione o cartão</option>
@@ -118,6 +135,16 @@ export function CreditCardRefundForm({
       </div>
 
       <div className="flex flex-col gap-1.5">
+        <Label htmlFor="r-billing-month">Fatura (mês)</Label>
+        <MonthPicker
+          id="r-billing-month"
+          value={billingMonth}
+          onChange={setBillingMonth}
+          placeholder="Selecione a fatura"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
         <Label>Categoria</Label>
         <CategoryCombobox categories={categories} value={categoryId} onChange={setCategoryId} />
       </div>
@@ -132,9 +159,26 @@ export function CreditCardRefundForm({
         />
       </div>
 
-      <Button type="submit" disabled={loading}>
-        {loading ? "Adicionando…" : "Adicionar Estorno"}
-      </Button>
+      {onCancel ? (
+        <SheetFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="hidden sm:inline-flex"
+          >
+            Cancelar
+          </Button>
+          <span className="hidden flex-1 sm:block" />
+          <Button type="submit" disabled={loading} className="h-11 flex-1 sm:h-9 sm:flex-none">
+            {loading ? "Adicionando…" : "Adicionar Estorno"}
+          </Button>
+        </SheetFooter>
+      ) : (
+        <Button type="submit" disabled={loading}>
+          {loading ? "Adicionando…" : "Adicionar Estorno"}
+        </Button>
+      )}
     </form>
   );
 }

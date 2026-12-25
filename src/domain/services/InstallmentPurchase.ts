@@ -30,32 +30,25 @@ export type PurchaseDraft = {
   creditCardId: string;
 };
 
-type ResolveFirstDueMonthInput = {
-  purchaseDay: number;
-  purchaseYear: number;
-  purchaseMonth: number;
-  closureDay: number;
-  alwaysNextMonth: boolean;
-  closureInPreviousMonth?: boolean;
-  closureNextMonth?: boolean;
-};
-
-export function resolveFirstDueMonth(input: ResolveFirstDueMonthInput): {
+export type BillingMonth = {
   year: number;
   month: number;
-} {
-  const shiftNext =
-    input.alwaysNextMonth ||
-    input.closureInPreviousMonth ||
-    (!input.closureNextMonth && input.purchaseDay >= input.closureDay);
-  if (!shiftNext) return { year: input.purchaseYear, month: input.purchaseMonth };
+};
 
-  // When closure is in the previous month and the purchase is on/after the closure day,
-  // the purchase misses the next billing month → must shift by 2.
-  const shiftBy = input.closureInPreviousMonth && input.purchaseDay >= input.closureDay ? 2 : 1;
-  const targetMonth = input.purchaseMonth + shiftBy;
-  if (targetMonth > 12) return { year: input.purchaseYear + 1, month: targetMonth - 12 };
-  return { year: input.purchaseYear, month: targetMonth };
+export function validateBillingMonth(billingMonth: BillingMonth): void {
+  if (!Number.isInteger(billingMonth.year)) throw new Error("Billing year must be an integer");
+  if (!Number.isInteger(billingMonth.month) || billingMonth.month < 1 || billingMonth.month > 12)
+    throw new Error("Billing month must be between 1 and 12");
+}
+
+/**
+ * Month an installment is counted in on the transactions view: the purchase month for
+ * installment 1, then one month later per installment, independent of card rules.
+ */
+export function transactionMonthOf(purchaseDate: Date, installmentNumber: number): BillingMonth {
+  const absolute =
+    purchaseDate.getUTCFullYear() * 12 + purchaseDate.getUTCMonth() + installmentNumber - 1;
+  return { year: Math.floor(absolute / 12), month: (absolute % 12) + 1 };
 }
 
 function roundCents(value: number): number {
@@ -70,10 +63,7 @@ type CreateInstallmentsInput = {
   description: string;
   categoryId: string | null;
   creditCardId: string;
-  closureDay: number;
-  alwaysNextMonth: boolean;
-  closureInPreviousMonth?: boolean;
-  closureNextMonth?: boolean;
+  firstDue: BillingMonth;
 };
 
 export function createInstallments(input: CreateInstallmentsInput): InstallmentDraft[] {
@@ -84,33 +74,22 @@ export function createInstallments(input: CreateInstallmentsInput): InstallmentD
   const baseAmount = Math.floor((input.totalAmount / input.numberOfInstallments) * 100) / 100;
   if (baseAmount <= 0) throw new Error("Amount too small for the number of installments");
 
-  const purchaseDay = input.purchaseDate.getUTCDate();
-  const purchaseYear = input.purchaseDate.getUTCFullYear();
-  const purchaseMonth = input.purchaseDate.getUTCMonth() + 1;
+  validateBillingMonth(input.firstDue);
 
-  const first = resolveFirstDueMonth({
-    purchaseDay,
-    purchaseYear,
-    purchaseMonth,
-    closureDay: input.closureDay,
-    alwaysNextMonth: input.alwaysNextMonth,
-    closureInPreviousMonth: input.closureInPreviousMonth,
-    closureNextMonth: input.closureNextMonth,
-  });
+  const first = input.firstDue;
 
   // Convert first due to absolute month index for arithmetic
   const firstAbsolute = (first.year - 1) * 12 + (first.month - 1);
-  // Transaction month starts at purchase month, advances sequentially, independent of card rules
-  const purchaseAbsolute = (purchaseYear - 1) * 12 + (purchaseMonth - 1);
 
   return Array.from({ length: input.numberOfInstallments }, (_, i) => {
     const absolute = firstAbsolute + i;
     const dueYear = Math.floor(absolute / 12) + 1;
     const dueMonth = (absolute % 12) + 1;
 
-    const txAbsolute = purchaseAbsolute + i;
-    const transactionYear = Math.floor(txAbsolute / 12) + 1;
-    const transactionMonth = (txAbsolute % 12) + 1;
+    const { year: transactionYear, month: transactionMonth } = transactionMonthOf(
+      input.purchaseDate,
+      i + 1,
+    );
 
     const isLast = i === input.numberOfInstallments - 1;
     const amount = isLast
@@ -140,10 +119,7 @@ type CreateInstallmentPurchaseInput = {
   description: string;
   categoryId: string | null;
   creditCardId: string;
-  closureDay: number;
-  alwaysNextMonth: boolean;
-  closureInPreviousMonth?: boolean;
-  closureNextMonth?: boolean;
+  firstDue: BillingMonth;
 };
 
 type InstallmentPurchaseResult = {

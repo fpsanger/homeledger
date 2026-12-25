@@ -18,6 +18,8 @@ model Person {
   loyaltyTransactions   LoyaltyTransaction[]
   loyaltyTransfers      LoyaltyTransfer[]
   installments          Installment[]
+  pendingTransactions   PendingTransaction[]
+  webhookTokens         WebhookToken[]
 }
 
 model Category {
@@ -26,6 +28,8 @@ model Category {
   parentId              String?
   createdAt             DateTime               @default(now())
   level                 Int                    @default(0)
+  /// Optional monthly spending target for a category group (root); null means no budget.
+  monthlyBudget         Decimal?               @db.Decimal(15, 2)
   parent                Category?              @relation("CategoryHierarchy", fields: [parentId], references: [id])
   children              Category[]             @relation("CategoryHierarchy")
   creditCardPurchases   CreditCardPurchase[]
@@ -33,33 +37,32 @@ model Category {
   recurringTransactions RecurringTransaction[]
   transactions          Transaction[]
   merchantHistories     MerchantCategoryHistory[]
+  pendingTransactions   PendingTransaction[]
 }
 
 model CreditCard {
-  id               String               @id @default(uuid())
-  name             String
-  closureType      ClosureType
+  id                        String               @id @default(uuid())
+  name                      String
+  /// Day the bill usually closes; suggests the bill of a new purchase.
+  closureDay                Int?
+  dueDayOfMonth             Int?
+  /// Deprecated: kept (and still written) so the previous release keeps working after a rollback.
+  /// Drop in a later migration once this release is running.
+  closureType               ClosureType          @default(VARIABLE)
+  /// Deprecated: mirrors closureDay for the previous release. Drop later.
   fixedClosureDay           Int?
+  /// Deprecated: no longer used. Drop later.
   fixedClosurePreviousMonth Boolean              @default(false)
-  dueDayOfMonth             Int
-  alwaysNextMonth           Boolean              @default(false)
-  createdAt                 DateTime             @default(now())
+  /// Deprecated: no longer used. Drop later.
   closureNextMonth          Boolean              @default(false)
-  closures         CreditCardClosure[]
-  purchases        CreditCardPurchase[]
-  refunds          CreditCardRefund[]
-}
-
-model CreditCardClosure {
-  id            String     @id @default(uuid())
-  creditCardId  String
-  year          Int
-  month         Int
-  closureDay    Int
-  previousMonth Boolean    @default(false)
-  creditCard    CreditCard @relation(fields: [creditCardId], references: [id], onDelete: Cascade)
-
-  @@unique([creditCardId, year, month])
+  createdAt                 DateTime             @default(now())
+  color                     String               @default("#0b6544")
+  loyaltyProgramId          String?
+  pointsPerDollar           Decimal?             @db.Decimal(6, 2)
+  loyaltyProgram            LoyaltyProgram?      @relation(fields: [loyaltyProgramId], references: [id], onDelete: SetNull)
+  purchases                 CreditCardPurchase[]
+  refunds                   CreditCardRefund[]
+  pendingTransactions       PendingTransaction[]
 }
 
 model Transaction {
@@ -175,6 +178,7 @@ enum FrequencyType {
   MONTHLY
 }
 
+
 enum ClosureType {
   FIXED
   VARIABLE
@@ -203,6 +207,44 @@ enum LoyaltyTransactionType {
   ADJUSTMENT
 }
 
+enum PendingTransactionStatus {
+  PENDING
+  CONFIRMED
+  DISCARDED
+}
+
+model PendingTransaction {
+  id                  String                   @id @default(uuid())
+  personId            String
+  amount              Decimal                  @db.Decimal(15, 2)
+  occurredAt          DateTime
+  occurredOn          DateTime
+  merchant            String
+  cardName            String
+  creditCardId        String?
+  suggestedCategoryId String?
+  status              PendingTransactionStatus @default(PENDING)
+  createdAt           DateTime                 @default(now())
+  resolvedAt          DateTime?
+  person              Person                   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  creditCard          CreditCard?              @relation(fields: [creditCardId], references: [id], onDelete: SetNull)
+  suggestedCategory   Category?                @relation(fields: [suggestedCategoryId], references: [id], onDelete: SetNull)
+
+  @@unique([personId, amount, occurredAt, merchant, cardName])
+  @@index([status, occurredOn])
+}
+
+model WebhookToken {
+  id        String    @id @default(uuid())
+  personId  String
+  tokenHash String    @unique
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+  person    Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([personId])
+}
+
 model MerchantCategoryHistory {
   id          String   @id @default(uuid())
   merchantKey String   @unique
@@ -217,11 +259,14 @@ model LoyaltyProgram {
   name          String
   type          LoyaltyProgramType
   color         String
+  referenceMinPer1kBrl Decimal?      @db.Decimal(15, 2)
+  referenceMaxPer1kBrl Decimal?      @db.Decimal(15, 2)
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
   transactions  LoyaltyTransaction[]
   transfersFrom LoyaltyTransfer[]    @relation("TransferFrom")
   transfersTo   LoyaltyTransfer[]    @relation("TransferTo")
+  creditCards   CreditCard[]
 }
 
 model LoyaltyTransfer {

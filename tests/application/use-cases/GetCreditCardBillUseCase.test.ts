@@ -7,21 +7,15 @@ import type { ICreditCardRepository } from "../../../src/domain/repositories/ICr
 const card1 = {
   id: "card-1",
   name: "Nubank",
-  closureType: "FIXED" as const,
-  fixedClosureDay: 25,
+  closureDay: 25,
   dueDayOfMonth: 10,
-  alwaysNextMonth: false,
-  closureNextMonth: false,
   createdAt: new Date(),
 };
 const card2 = {
   id: "card-2",
   name: "Itaú",
-  closureType: "FIXED" as const,
-  fixedClosureDay: 20,
+  closureDay: 20,
   dueDayOfMonth: 5,
-  alwaysNextMonth: false,
-  closureNextMonth: false,
   createdAt: new Date(),
 };
 
@@ -77,10 +71,6 @@ function makeCreditCardRepo(): ICreditCardRepository {
     findAll: jest.fn().mockResolvedValue([card1, card2]),
     delete: jest.fn(),
     hasPurchases: jest.fn(),
-    setClosure: jest.fn(),
-    findClosure: jest.fn(),
-    findClosuresByCard: jest.fn(),
-    deleteClosure: jest.fn(),
   };
 }
 

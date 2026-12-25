@@ -2,8 +2,18 @@ import {
   createInstallmentPurchase,
   createInstallments,
   createSplitInstallmentPurchase,
-  resolveFirstDueMonth,
+  transactionMonthOf,
 } from "../../../src/domain/services/InstallmentPurchase";
+
+describe("transactionMonthOf", () => {
+  it("places installment 1 in the purchase month", () => {
+    expect(transactionMonthOf(new Date("2026-11-20"), 1)).toEqual({ year: 2026, month: 11 });
+  });
+
+  it("advances one month per installment, across the year boundary", () => {
+    expect(transactionMonthOf(new Date("2026-11-20"), 3)).toEqual({ year: 2027, month: 1 });
+  });
+});
 
 const basePurchase = {
   personId: "person-1",
@@ -13,8 +23,7 @@ const basePurchase = {
   description: "TV",
   categoryId: null,
   creditCardId: "card-1",
-  closureDay: 25,
-  alwaysNextMonth: false,
+  firstDue: { year: 2026, month: 1 },
 };
 
 describe("InstallmentPurchase service", () => {
@@ -61,6 +70,7 @@ describe("InstallmentPurchase service", () => {
         ...basePurchase,
         purchaseDate: new Date("2026-11-01"),
         numberOfInstallments: 3,
+        firstDue: { year: 2026, month: 11 },
       };
 
       const installments = createInstallments(purchase);
@@ -146,27 +156,44 @@ describe("InstallmentPurchase service", () => {
       }
     });
 
+    it("first installment is due in the given firstDue month, not the purchase month", () => {
+      const installments = createInstallments({
+        ...basePurchase,
+        purchaseDate: new Date("2026-01-15"),
+        numberOfInstallments: 2,
+        firstDue: { year: 2026, month: 3 },
+      });
+
+      expect(installments[0]).toMatchObject({ dueYear: 2026, dueMonth: 3 });
+      expect(installments[1]).toMatchObject({ dueYear: 2026, dueMonth: 4 });
+    });
+
+    it("throws when firstDue month is out of range", () => {
+      expect(() =>
+        createInstallments({ ...basePurchase, firstDue: { year: 2026, month: 13 } }),
+      ).toThrow("Billing month must be between 1 and 12");
+      expect(() =>
+        createInstallments({ ...basePurchase, firstDue: { year: 2026, month: 0 } }),
+      ).toThrow("Billing month must be between 1 and 12");
+    });
+
     it("first transactionMonth equals purchase month regardless of card rules", () => {
-      // basePurchase: Jan 15, closureDay 25, alwaysNextMonth false
-      // purchase before closure → dueMonth = Jan, transactionMonth = Jan
       const installments = createInstallments(basePurchase);
 
       expect(installments[0].transactionYear).toBe(2026);
       expect(installments[0].transactionMonth).toBe(1);
     });
 
-    it("transactionMonth advances sequentially from purchase month, ignoring card rules", () => {
-      // alwaysNextMonth=true shifts dueMonth by 1, but transactionMonth always starts at purchase month
+    it("transactionMonth advances sequentially from purchase month, ignoring billing month", () => {
       const purchase = {
         ...basePurchase,
         purchaseDate: new Date("2026-06-20"),
         numberOfInstallments: 3,
-        alwaysNextMonth: true,
+        firstDue: { year: 2026, month: 7 },
       };
       const installments = createInstallments(purchase);
 
-      // dueMonths would be Jul, Aug, Sep (shifted by alwaysNextMonth)
-      // transactionMonths must be Jun, Jul, Aug (starts at purchase month)
+      // dueMonths are Jul, Aug, Sep; transactionMonths must be Jun, Jul, Aug
       expect(installments[0].transactionYear).toBe(2026);
       expect(installments[0].transactionMonth).toBe(6);
       expect(installments[1].transactionYear).toBe(2026);
@@ -191,19 +218,16 @@ describe("InstallmentPurchase service", () => {
       expect(installments[2].transactionMonth).toBe(1);
     });
 
-    it("transactionMonth is independent of closureInPreviousMonth shift", () => {
-      // closureInPreviousMonth shifts dueMonth by 1 or 2, transactionMonth unaffected
+    it("transactionMonth is independent of a two-month billing shift", () => {
       const purchase = {
         ...basePurchase,
         purchaseDate: new Date("2026-03-28"),
-        closureDay: 27,
-        closureInPreviousMonth: true,
+        firstDue: { year: 2026, month: 5 },
         numberOfInstallments: 2,
       };
       const installments = createInstallments(purchase);
 
-      // dueMonths: purchaseDay(28) >= closureDay(27) + closureInPreviousMonth → shift 2 → May, Jun
-      // transactionMonths must always be Mar, Apr
+      // dueMonths are May, Jun; transactionMonths must always be Mar, Apr
       expect(installments[0].transactionMonth).toBe(3);
       expect(installments[1].transactionMonth).toBe(4);
     });
@@ -303,7 +327,8 @@ describe("InstallmentPurchase service", () => {
     it("each installment has due_month set correctly", () => {
       const result = createInstallmentPurchase({
         ...basePurchaseWithId,
-        purchaseDate: new Date("2026-03-01"), // day 1 < closure 25 → starts March
+        purchaseDate: new Date("2026-03-01"),
+        firstDue: { year: 2026, month: 3 },
         numberOfInstallments: 3,
         totalAmount: 300,
       });
@@ -336,8 +361,7 @@ describe("InstallmentPurchase service", () => {
       description: "Groceries",
       categoryId: null,
       creditCardId: "card-1",
-      closureDay: 25,
-      alwaysNextMonth: false,
+      firstDue: { year: 2026, month: 1 },
     };
 
     it("creates installments for every person, each summing to their own share", () => {
@@ -438,165 +462,6 @@ describe("InstallmentPurchase service", () => {
       });
 
       expect(result.purchase.personId).toBeNull();
-    });
-  });
-
-  describe("resolveFirstDueMonth", () => {
-    it("purchase before closure day goes to current month", () => {
-      const result = resolveFirstDueMonth({
-        purchaseDay: 10,
-        purchaseYear: 2026,
-        purchaseMonth: 3,
-        closureDay: 25,
-        alwaysNextMonth: false,
-      });
-      expect(result).toEqual({ year: 2026, month: 3 });
-    });
-
-    it("purchase on closure day goes to next month", () => {
-      const result = resolveFirstDueMonth({
-        purchaseDay: 25,
-        purchaseYear: 2026,
-        purchaseMonth: 3,
-        closureDay: 25,
-        alwaysNextMonth: false,
-      });
-      expect(result).toEqual({ year: 2026, month: 4 });
-    });
-
-    it("purchase after closure day goes to next month", () => {
-      const result = resolveFirstDueMonth({
-        purchaseDay: 28,
-        purchaseYear: 2026,
-        purchaseMonth: 3,
-        closureDay: 25,
-        alwaysNextMonth: false,
-      });
-      expect(result).toEqual({ year: 2026, month: 4 });
-    });
-
-    it("next month rolls over to January when purchase is in December", () => {
-      const result = resolveFirstDueMonth({
-        purchaseDay: 26,
-        purchaseYear: 2026,
-        purchaseMonth: 12,
-        closureDay: 25,
-        alwaysNextMonth: false,
-      });
-      expect(result).toEqual({ year: 2027, month: 1 });
-    });
-
-    it("alwaysNextMonth forces next month even when purchase is before closure", () => {
-      const result = resolveFirstDueMonth({
-        purchaseDay: 5,
-        purchaseYear: 2026,
-        purchaseMonth: 3,
-        closureDay: 25,
-        alwaysNextMonth: true,
-      });
-      expect(result).toEqual({ year: 2026, month: 4 });
-    });
-
-    it("closureInPreviousMonth forces next month even when purchaseDay < closureDay", () => {
-      // Closure was April 28 (previous month) for May's bill.
-      // Purchase on May 6: day 6 < closureDay 28, but closure already passed → June.
-      const result = resolveFirstDueMonth({
-        purchaseDay: 6,
-        purchaseYear: 2026,
-        purchaseMonth: 5,
-        closureDay: 28,
-        alwaysNextMonth: false,
-        closureInPreviousMonth: true,
-      });
-      expect(result).toEqual({ year: 2026, month: 6 });
-    });
-
-    it("closureInPreviousMonth in December rolls over to next year", () => {
-      const result = resolveFirstDueMonth({
-        purchaseDay: 6,
-        purchaseYear: 2026,
-        purchaseMonth: 12,
-        closureDay: 28,
-        alwaysNextMonth: false,
-        closureInPreviousMonth: true,
-      });
-      expect(result).toEqual({ year: 2027, month: 1 });
-    });
-
-    it("closureInPreviousMonth with purchaseDay >= closureDay shifts by 2 months", () => {
-      // April closure = March 27. Purchase on March 27 → misses April bill → goes to May.
-      const result = resolveFirstDueMonth({
-        purchaseDay: 27,
-        purchaseYear: 2026,
-        purchaseMonth: 3,
-        closureDay: 27,
-        alwaysNextMonth: false,
-        closureInPreviousMonth: true,
-      });
-      expect(result).toEqual({ year: 2026, month: 5 });
-    });
-
-    it("closureInPreviousMonth with purchaseDay >= closureDay in November shifts to January", () => {
-      // January closure = November 27. Purchase on November 28 → misses January bill → February.
-      const result = resolveFirstDueMonth({
-        purchaseDay: 28,
-        purchaseYear: 2026,
-        purchaseMonth: 11,
-        closureDay: 27,
-        alwaysNextMonth: false,
-        closureInPreviousMonth: true,
-      });
-      expect(result).toEqual({ year: 2027, month: 1 });
-    });
-
-    it("closureNextMonth: purchase stays in same month regardless of closureDay", () => {
-      // Closure is on day 1 of NEXT month (Nov 1). Purchase Oct 10 < Nov 1 → October.
-      const result = resolveFirstDueMonth({
-        purchaseDay: 10,
-        purchaseYear: 2026,
-        purchaseMonth: 10,
-        closureDay: 1,
-        alwaysNextMonth: false,
-        closureNextMonth: true,
-      });
-      expect(result).toEqual({ year: 2026, month: 10 });
-    });
-
-    it("closureNextMonth with high closureDay: purchase still stays in same month", () => {
-      // Closure is on day 25 of NEXT month. Purchase Oct 10 is always before that.
-      const result = resolveFirstDueMonth({
-        purchaseDay: 10,
-        purchaseYear: 2026,
-        purchaseMonth: 10,
-        closureDay: 25,
-        alwaysNextMonth: false,
-        closureNextMonth: true,
-      });
-      expect(result).toEqual({ year: 2026, month: 10 });
-    });
-
-    it("closureNextMonth in December stays in December", () => {
-      const result = resolveFirstDueMonth({
-        purchaseDay: 15,
-        purchaseYear: 2026,
-        purchaseMonth: 12,
-        closureDay: 1,
-        alwaysNextMonth: false,
-        closureNextMonth: true,
-      });
-      expect(result).toEqual({ year: 2026, month: 12 });
-    });
-
-    it("closureNextMonth is overridden by alwaysNextMonth", () => {
-      const result = resolveFirstDueMonth({
-        purchaseDay: 10,
-        purchaseYear: 2026,
-        purchaseMonth: 10,
-        closureDay: 1,
-        alwaysNextMonth: true,
-        closureNextMonth: true,
-      });
-      expect(result).toEqual({ year: 2026, month: 11 });
     });
   });
 });

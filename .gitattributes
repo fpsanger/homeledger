@@ -1,0 +1,7 @@
+# Host-side files must keep LF: CRLF breaks shebangs and systemd units on Linux.
+*.sh text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
+
+# Biome formats with LF; keep working copies LF on every OS so lint passes on Windows too.
+* text=auto eol=lf

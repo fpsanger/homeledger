@@ -16,6 +16,10 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -41,6 +45,12 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         income: "hsl(var(--income))",
         expense: "hsl(var(--expense))",
+        "surface-2": "hsl(var(--surface-2))",
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          bg: "hsl(var(--warning-bg))",
+        },
+        "chart-muted": "hsl(var(--chart-muted))",
       },
       borderRadius: {
         lg: "var(--radius)",

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-25
+
 ### Added
 
 - Milhas: new "Simular compra" on the program page. Enter the points and the amount paid for a promotion and it shows the effective cost per 1k, where it lands against the program's reference price range, the average cost of your remaining FIFO lots before and after the purchase, and the average value of your past redemptions (with the projected ROI), ending in a verdict: worth it, within the reference, caution (the average redemption would not cover it), not worth it, or no reference. Programs get an optional reference price per 1k (minimum and/or maximum, for example LATAM 24 to 26, Smiles about 16), set in the new "Editar programa" dialog or when creating a program. Schema: `LoyaltyProgram.referenceMinPer1kBrl` and `referenceMaxPer1kBrl` (nullable, additive migration `20261124120000_add_loyalty_program_reference_range`). The program report summary now also returns `currentLotsPoints`, `currentLotsCostBrl`, `currentCostPer1kPoints` and `avgRedeemValuePer1k`.
@@ -73,8 +75,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Credit-card purchases and refunds now have a "Fatura (mês)" field for the bill they land on. For FIXED-closure cards it is pre-filled from the closure day and can be changed; for VARIABLE-closure cards the user picks it (it starts on the purchase month). The installment preview follows the chosen bill. `POST /api/installments` and `POST /api/credit-card-refunds` accept an optional `billingMonth` (`YYYY-MM`), which is required for VARIABLE cards.
 - Bulk credit-card purchases (`/credit-cards/bulk-add`) have one "Fatura" per card section, applied to every row, so many purchases for the same bill can be entered at once. A row can switch to its own bill with the "Outra fatura" button. VARIABLE sections default to the current month; FIXED sections can be left empty to compute each row's bill from its date.
 - Installment rows on the mixed bulk-add page also accept a "Fatura (mês)", which is pre-filled when a VARIABLE card is picked. The statement import now sends each item's exact bill, derived from the statement month and installment number.
-
-### Changed
 
 - The credit-card purchase form no longer asks how the value will be informed. The "Como informar o valor" selector — a second full-width tab strip stacked under the Despesa/Receita/Compra com Cartão tabs — is gone, and with it the entry mode it set. "Parcelas" now sits directly above "Valor total" and "Valor da parcela", both of which are filled in and editable: typing either one recomputes the other from the installment count, and changing the count moves whichever figure was not typed last. Switching no longer clears what was already entered. "Parcelas" lists plain `1x…12x` and can be chosen before any amount exists, instead of showing "Informe o valor primeiro"; with a single installment only one "Valor" field is shown. Rounding is stated rather than hidden: R$ 100,00 in 3x shows R$ 33,33 per installment and the note "última parcela R$ 33,34". The 12-row installment preview is replaced by a one-line bill range (e.g. "out/2026 a set/2027") with a "ver parcelas" disclosure, and the bordered box around "Dividir com outras pessoas" was removed.
 

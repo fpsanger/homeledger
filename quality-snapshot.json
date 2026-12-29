@@ -1,9 +1,9 @@
 {
   "coverage": {
-    "statements": 78.23,
-    "branches": 69.14,
-    "functions": 72.53,
-    "lines": 79.24
+    "statements": 78.34,
+    "branches": 69.19,
+    "functions": 72.69,
+    "lines": 79.35
   },
   "violations": {
     "architecture": 0,
@@ -106,16 +106,16 @@
       },
       {
         "severity": "warning",
-        "message": "This function has too many lines (81). Maximum allowed is 80.",
+        "message": "This function has too many lines (87). Maximum allowed is 80.",
         "category": "lint/complexity/noExcessiveLinesPerFunction",
         "location": {
           "path": "src/components/categories/CategoriesScreen.tsx",
           "start": {
-            "line": 34,
+            "line": 35,
             "column": 8
           },
           "end": {
-            "line": 153,
+            "line": 154,
             "column": 2
           }
         },

@@ -5,6 +5,7 @@ import { Fragment } from "react";
 import { useMoney } from "@/components/dashboard/useMoney";
 import type { CategoryGroupRow } from "@/domain/services/CategoryBudgets";
 import { cn } from "@/lib/utils";
+import { MonthAmount, UsageBar, UsageLabel } from "./CategoryUsage";
 
 type Props = {
   groups: CategoryGroupRow[];
@@ -15,43 +16,7 @@ type Props = {
   onToggle: (id: string) => void;
 };
 
-/** The month's spending, or what came in (green, "+") for a category with income and no spending. */
-function MonthAmount({ row }: { row: { spent: number; received: number } }) {
-  const { brl } = useMoney();
-  if (row.spent === 0 && row.received > 0) {
-    return <span className="text-income">+{brl(row.received)}</span>;
-  }
-  return <>{brl(row.spent)}</>;
-}
-
-function UsageBar({ group }: { group: CategoryGroupRow }) {
-  if (group.budget === null) return null;
-  const width = group.usagePct === null ? 100 : Math.min(group.usagePct, 100);
-  return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-      <div
-        className={cn("h-full", group.overBudget ? "bg-destructive" : "bg-primary")}
-        style={{ width: `${width}%` }}
-      />
-    </div>
-  );
-}
-
-function UsageLabel({ group }: { group: CategoryGroupRow }) {
-  if (group.budget === null) return null;
-  if (group.overBudget) {
-    return (
-      <span className="whitespace-nowrap rounded-full bg-warning-bg px-2 py-0.5 text-xs text-warning">
-        {group.usagePct === null ? "acima" : `${group.usagePct}% · acima`}
-      </span>
-    );
-  }
-  return (
-    <span className="text-[13px] tabular-nums text-muted-foreground">{group.usagePct ?? 0}%</span>
-  );
-}
-
-/** Category groups with the month's spending and budget use; a group expands to its subcategories. */
+/** Desktop: category groups with the month's spending and budget use; a group expands to its subcategories. */
 export function CategoryBudgetTable({
   groups,
   monthLabel,
@@ -63,7 +28,7 @@ export function CategoryBudgetTable({
   const { brl } = useMoney();
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+    <section className="hidden min-w-0 overflow-hidden rounded-xl border border-border bg-card lg:block">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] border-separate border-spacing-0 text-sm">
           <thead>

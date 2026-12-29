@@ -4,9 +4,10 @@ import { Tags } from "lucide-react";
 import { useMemo, useState } from "react";
 import { RetryButton } from "@/components/dashboard/RetryButton";
 import { useMoney } from "@/components/dashboard/useMoney";
-import { MonthNav } from "@/components/monthly-view/MonthNav";
 import { Sheet } from "@/components/ui/sheet";
 import { buildCategoryGroups } from "@/domain/services/CategoryBudgets";
+import { CategoriesHeader } from "./CategoriesHeader";
+import { CategoryBudgetListMobile } from "./CategoryBudgetListMobile";
 import { CategoryBudgetTable } from "./CategoryBudgetTable";
 import { CategoryEditForm } from "./CategoryEditForm";
 import { CategoryForm } from "./CategoryForm";
@@ -71,21 +72,13 @@ export function CategoriesScreen({ categories, year, month, entries }: Props) {
       } subcategorias`;
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-center gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h1 className="text-[22px] font-semibold tracking-tight lg:text-2xl">Categorias</h1>
-          <p className="text-xs text-muted-foreground tabular-nums lg:text-[13px]">{subtitle}</p>
-        </div>
-        <MonthNav year={year} month={month} basePath="/categories" />
-        <button
-          type="button"
-          onClick={() => setCreating({})}
-          className="inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 lg:h-9 lg:rounded-lg lg:px-3.5"
-        >
-          + Nova categoria
-        </button>
-      </header>
+    <div className="flex flex-col gap-3.5 lg:gap-5">
+      <CategoriesHeader
+        year={year}
+        month={month}
+        subtitle={subtitle}
+        onCreate={() => setCreating({})}
+      />
 
       {entries === null && (
         <div
@@ -105,14 +98,22 @@ export function CategoriesScreen({ categories, year, month, entries }: Props) {
           <p className="text-sm">Nenhuma categoria cadastrada</p>
         </div>
       ) : (
-        <CategoryBudgetTable
-          groups={groups}
-          monthLabel={monthLabel}
-          selectedId={selectedId}
-          expanded={expanded}
-          onSelect={select}
-          onToggle={toggle}
-        />
+        <>
+          <CategoryBudgetListMobile
+            groups={groups}
+            expanded={expanded}
+            onSelect={select}
+            onToggle={toggle}
+          />
+          <CategoryBudgetTable
+            groups={groups}
+            monthLabel={monthLabel}
+            selectedId={selectedId}
+            expanded={expanded}
+            onSelect={select}
+            onToggle={toggle}
+          />
+        </>
       )}
 
       <Sheet

@@ -158,18 +158,18 @@ export function CategoryEditForm({ category, categories, onClose, onAddChild, on
             <button
               type="button"
               onClick={() => onAddChild(category.id)}
-              className="text-[13px] font-medium text-primary hover:underline"
+              className="-my-3 min-h-11 text-sm font-medium text-primary hover:underline lg:my-0 lg:min-h-0 lg:text-[13px]"
             >
               + Subcategoria
             </button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2 lg:gap-1.5">
             {children.map((child) => (
               <button
                 key={child.id}
                 type="button"
                 onClick={() => onSelect(child.id)}
-                className="whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-xs hover:bg-muted/70"
+                className="min-h-11 max-w-full truncate rounded-full bg-muted px-4 text-sm hover:bg-muted/70 lg:min-h-0 lg:px-2 lg:py-0.5 lg:text-xs"
               >
                 {child.name}
               </button>
@@ -189,20 +189,20 @@ export function CategoryEditForm({ category, categories, onClose, onAddChild, on
             Nenhum comerciante memorizado ainda.
           </span>
         ) : (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2 lg:gap-1.5">
             {merchants.map((m) => (
               <span
                 key={m.merchantKey}
-                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-muted py-0.5 pl-2 pr-1 text-xs"
+                className="inline-flex max-w-full items-center rounded-full bg-muted pl-4 text-sm lg:gap-1 lg:py-0.5 lg:pl-2 lg:pr-1 lg:text-xs"
               >
-                {m.merchantKey}
+                <span className="truncate">{m.merchantKey}</span>
                 <button
                   type="button"
                   onClick={() => handleForget(m.merchantKey)}
                   aria-label={`Remover regra ${m.merchantKey}`}
-                  className="grid h-4 w-4 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground lg:h-4 lg:w-4"
                 >
-                  <X className="h-3 w-3" aria-hidden="true" />
+                  <X className="h-4 w-4 lg:h-3 lg:w-3" aria-hidden="true" />
                 </button>
               </span>
             ))}
@@ -216,7 +216,7 @@ export function CategoryEditForm({ category, categories, onClose, onAddChild, on
           onClick={handleDelete}
           disabled={children.length > 0}
           title={children.length > 0 ? "Exclua ou mova as subcategorias antes" : undefined}
-          className="mr-auto text-[13px] text-muted-foreground hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground"
+          className="mr-auto min-h-11 pr-3 text-sm lg:min-h-0 lg:pr-0 lg:text-[13px] text-muted-foreground hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground"
         >
           Excluir
         </button>

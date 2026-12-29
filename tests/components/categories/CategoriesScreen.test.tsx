@@ -55,6 +55,10 @@ function renderScreen() {
   );
 }
 
+// jsdom applies no CSS, so the desktop table and the phone list are both rendered.
+const table = () => within(screen.getByRole("table"));
+const phoneList = () => within(screen.getByRole("list", { name: "Categorias" }));
+
 describe("CategoriesScreen", () => {
   it("shows the month's budget use in the subtitle", () => {
     renderScreen();
@@ -65,7 +69,7 @@ describe("CategoriesScreen", () => {
 
   it("lists groups by spending and flags the one over budget", () => {
     renderScreen();
-    const rows = screen.getAllByRole("row").slice(1);
+    const rows = table().getAllByRole("row").slice(1);
     expect(within(rows[0]).getByText("Alimentação")).toBeInTheDocument();
     expect(within(rows[0]).getByText("120% · acima")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Moradia")).toBeInTheDocument();
@@ -74,14 +78,14 @@ describe("CategoriesScreen", () => {
 
   it("expands a group to show its subcategories", () => {
     renderScreen();
-    expect(screen.queryByText("Supermercado")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Expandir Alimentação" }));
-    expect(screen.getByText("Supermercado")).toBeInTheDocument();
+    expect(table().queryByText("Supermercado")).not.toBeInTheDocument();
+    fireEvent.click(table().getByRole("button", { name: "Expandir Alimentação" }));
+    expect(table().getByText("Supermercado")).toBeInTheDocument();
   });
 
   it("opens the edit panel and saves the budget of a group", async () => {
     renderScreen();
-    fireEvent.click(screen.getByRole("button", { name: "Alimentação" }));
+    fireEvent.click(table().getByRole("button", { name: "Alimentação" }));
     const panel = await screen.findByRole("dialog", { name: "Editar · Alimentação" });
     expect(within(panel).getByLabelText(/Orçamento mensal/)).toHaveValue("R$ 1.000,00");
 
@@ -124,7 +128,7 @@ describe("CategoriesScreen", () => {
 
   it("opens a new-subcategory sheet from a group's edit sheet", async () => {
     renderScreen();
-    fireEvent.click(screen.getByRole("button", { name: "Alimentação" }));
+    fireEvent.click(table().getByRole("button", { name: "Alimentação" }));
     const panel = await screen.findByRole("dialog", { name: "Editar · Alimentação" });
     fireEvent.click(within(panel).getByRole("button", { name: "+ Subcategoria" }));
     expect(await screen.findByRole("dialog", { name: "Nova subcategoria" })).toBeInTheDocument();
@@ -132,7 +136,7 @@ describe("CategoriesScreen", () => {
 
   it("shows and forgets the merchants remembered for a category", async () => {
     renderScreen();
-    fireEvent.click(screen.getByRole("button", { name: "Alimentação" }));
+    fireEvent.click(table().getByRole("button", { name: "Alimentação" }));
     const chip = await screen.findByText("carrefour");
     expect(chip).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remover regra carrefour" }));
@@ -144,16 +148,62 @@ describe("CategoriesScreen", () => {
 
   it("has no budget field for a subcategory", async () => {
     renderScreen();
-    fireEvent.click(screen.getByRole("button", { name: "Expandir Alimentação" }));
-    fireEvent.click(screen.getByRole("button", { name: "Supermercado" }));
+    fireEvent.click(table().getByRole("button", { name: "Expandir Alimentação" }));
+    fireEvent.click(table().getByRole("button", { name: "Supermercado" }));
     const panel = await screen.findByRole("dialog", { name: "Editar · Supermercado" });
     expect(within(panel).queryByLabelText(/Orçamento mensal/)).not.toBeInTheDocument();
   });
 
   it("shows the income of each subcategory of an income group", () => {
     renderScreen();
-    fireEvent.click(screen.getByRole("button", { name: "Expandir Receitas" }));
-    const row = screen.getByRole("button", { name: "Salário" }).closest("tr") as HTMLElement;
+    fireEvent.click(table().getByRole("button", { name: "Expandir Receitas" }));
+    const row = table().getByRole("button", { name: "Salário" }).closest("tr") as HTMLElement;
     expect(within(row).getByText(/\+R\$\s9\.000,00/)).toBeInTheDocument();
+  });
+
+  describe("on phones", () => {
+    const group = (name: RegExp) => phoneList().getByRole("button", { name });
+
+    it("expands and collapses a group by tapping it, without opening the edit sheet", () => {
+      renderScreen();
+      expect(group(/^Alimentação/)).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(group(/^Alimentação/));
+      expect(group(/^Alimentação/)).toHaveAttribute("aria-expanded", "true");
+      expect(phoneList().getByText("Supermercado")).toBeInTheDocument();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      fireEvent.click(group(/^Alimentação/));
+      expect(phoneList().queryByText("Supermercado")).not.toBeInTheDocument();
+    });
+
+    it("shows the budget use of a group, or that it has none", () => {
+      renderScreen();
+      expect(group(/^Alimentação/)).toHaveTextContent(/de R\$\s1\.000,00/);
+      expect(group(/^Alimentação/)).toHaveTextContent("120% · acima");
+      expect(group(/^Moradia/)).toHaveTextContent("1 subcategoria · sem orçamento");
+    });
+
+    it("edits a group from its expanded area", async () => {
+      renderScreen();
+      fireEvent.click(group(/^Alimentação/));
+      fireEvent.click(phoneList().getByRole("button", { name: "Editar grupo Alimentação" }));
+      expect(
+        await screen.findByRole("dialog", { name: "Editar · Alimentação" }),
+      ).toBeInTheDocument();
+    });
+
+    it("edits a subcategory by tapping it", async () => {
+      renderScreen();
+      fireEvent.click(group(/^Alimentação/));
+      fireEvent.click(phoneList().getByRole("button", { name: /^Supermercado/ }));
+      expect(
+        await screen.findByRole("dialog", { name: "Editar · Supermercado" }),
+      ).toBeInTheDocument();
+    });
+
+    it("adds a category from the header's + button", async () => {
+      renderScreen();
+      fireEvent.click(screen.getByRole("button", { name: "Nova categoria" }));
+      expect(await screen.findByRole("dialog", { name: "Nova categoria" })).toBeInTheDocument();
+    });
   });
 });

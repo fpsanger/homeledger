@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Categorias has its own phone layout: the wide table gives way to a list where each group shows the month's spending, its budget bar and percentage. Tapping a group shows its subcategories and "Editar grupo"; tapping a subcategory edits it. The month switcher takes the full width, "Nova categoria" becomes a "+" button by the title, and the edit sheet has larger touch targets. The desktop screen is unchanged.
 
+### Fixed
+
+- Date fields can now pick dates up to December two years ahead. Before, the calendar stopped at December of the current year in the income, expense, credit-card, recurring, refund, investment, bulk-entry and Milhas forms. The Milhas "Expiração" field keeps its own limit of three years ahead.
+
 ## [2.3.0] - 2026-12-25
 
 ### Added
